@@ -30,11 +30,21 @@ Tork Store index (this repo)  -->  index.json (generated, checked in)
 - Automated check on every PR: schema, licence presence,
   checksum pins, platform/engine compatibility fields,
   anti-typosquatting name rules (`tools/validate_index.py`).
-- Maintainer manual approval before merge; no auto-merge.
+- **Mandatory publisher identity + Ed25519 signing** (Spore-model,
+  but not opt-in): publishers register an identity record
+  (`index/publishers/<id>.toml`) with a public key and self-signed
+  identity proof; every version is signed by that key over the
+  canonical entry payload. The validator verifies both
+  cryptographically; unsigned versions cannot merge. Trust levels
+  (`community` default; `verified`/`official` maintainer-granted)
+  show as website badges. See `docs/signing.md`.
+- Maintainer manual approval before merge, including checking the
+  publisher's identity URL; no auto-merge.
 - Install-time integrity: SHA-256 pin from the index, re-verified
   on cache read by the Module Hub.
-- Not yet: publisher signatures, transparency log, paid
-  listings, download statistics. None are claimed.
+- Not yet: transparency log, revocation list, install-time
+  signature verification in the editor dock, paid listings,
+  download statistics. None are claimed.
 
 ## Relationship to Godot's Asset Library
 
