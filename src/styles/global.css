@@ -492,3 +492,10 @@ code {
 }
 
 .pkg-section { scroll-margin-top: 84px; }
+
+/* ---------- Docs pages (rendered markdown) ---------- */
+.doc-page table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; }
+.doc-page th, .doc-page td { border: 1px solid var(--border, #26344d); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+.doc-page pre { overflow-x: auto; padding: 0.9rem 1rem; border-radius: 0.6rem; background: rgba(255,255,255,0.04); }
+.doc-page code { overflow-wrap: anywhere; }
+.doc-page h1 { line-height: 1.15; }
