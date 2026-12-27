@@ -1,0 +1,62 @@
+{
+  "entry": {
+    "compatibility": {
+      "engine": "0.1.x",
+      "platforms": [
+        "linux-x86_64",
+        "linux-arm64",
+        "windows-x86_64",
+        "windows-arm64",
+        "macos-arm64",
+        "android-arm64",
+        "googlebook-x86_64",
+        "googlebook-arm64"
+      ]
+    },
+    "package": {
+      "author": "AeonCoreX",
+      "author_url": "https://github.com/AeonCoreX-Lab",
+      "category": "physics",
+      "description": "Physics core with Jolt as the default backend; other backends are opt-in.",
+      "documentation": "https://aeoncorex-lab.github.io/torkengine-website/",
+      "homepage": "https://aeoncorex-lab.github.io/torkengine-website/",
+      "kind": "module",
+      "licence": "MIT",
+      "logo": "https://aeoncorex-lab.github.io/tork-store/logo.png",
+      "name": "tork_physics",
+      "overview": "Physics core for TorkEngine with Jolt as the default backend. Other backends (Rapier, Avian, Bullet, ReactPhysics3D, Newton, and source-built PhysX) are opt-in modules, never defaults, so a game ships only the physics it actually uses.",
+      "publisher": "aeoncorex",
+      "tags": [
+        "physics",
+        "jolt",
+        "rigid-body"
+      ],
+      "title": "Tork Physics"
+    },
+    "policy": {
+      "never_default": false
+    },
+    "source": {
+      "ref": "main",
+      "repository": "https://github.com/AeonCoreX-Lab/TorkEngine"
+    },
+    "versions": [
+      {
+        "distribution": "builtin",
+        "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue.",
+        "signature": "ed25519:36b13e6af53fb75d5dcc752bf2e00a159c12475a14e6b0acc33b1875c28902278e8d474ebdddffa91daa887dcc3fe2c7bec0a673c3fdfbad4ce29bac80989906",
+        "version": "0.1.0"
+      }
+    ]
+  },
+  "publisher": {
+    "id": "aeoncorex",
+    "identity_signature": "ed25519:2465fbd51f8c685e906b728cd96b0ca7eb3615dece0082d85da4177e6ca2bab27c04bf9cef97abdbe5a66f497469b756094f623991e0fd87352cd16212c3980a",
+    "identity_url": "https://github.com/AeonCoreX-Lab",
+    "name": "AeonCoreX",
+    "public_key": "ed25519:f15f874644d056d695eb209d319cfc1e40c39e286ab25312ff2c63199677de3d",
+    "trust_level": "official"
+  },
+  "schema": 1,
+  "store": "Tork Store"
+}
