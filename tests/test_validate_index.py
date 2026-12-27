@@ -1,10 +1,19 @@
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import tork_signing as ts  # noqa: E402
 import validate_index as v  # noqa: E402
+
+# One real Ed25519 keypair for the whole suite (openssl-backed).
+_TMP = tempfile.mkdtemp()
+KEY = str(Path(_TMP) / "signing.key")
+PUBLIC = ts.keygen(KEY)
+REPO = "https://git.example.com/example/demo_pack"
+SHA = "a" * 64
 
 GOOD = """
 [package]
@@ -12,7 +21,7 @@ name = "demo_pack"
 title = "Demo Pack"
 kind = "asset"
 description = "A demo asset pack."
-author = "Example"
+author = "Example"\npublisher = "example"
 licence = "MIT"
 category = "art"
 tags = ["demo"]
@@ -30,14 +39,35 @@ version = "1.0.0"
 distribution = "prebuilt"
 artifact_url = "https://git.example.com/example/demo_pack/releases/v1.zip"
 sha256 = "%s"
-""" % ("a" * 64)
+signature = "%s"
+""" % (SHA, ts.sign(ts.entry_payload(
+    "demo_pack", "1.0.0", "example", REPO, "v1.0.0", "prebuilt",
+    REPO + "/releases/v1.zip", SHA), KEY))
+
+PUBLISHER = """
+[publisher]
+id = "example"
+name = "Example"
+identity_url = "https://git.example.com/example"
+public_key = "%s"
+trust_level = "community"
+identity_signature = "%s"
+""" % (PUBLIC, ts.sign(ts.publisher_payload(
+    "example", "Example", "https://git.example.com/example",
+    PUBLIC), KEY))
 
 
-def run(files):
+def run(files, publishers=None):
     with tempfile.TemporaryDirectory() as tmp:
+        packages = Path(tmp) / "packages"; packages.mkdir()
+        pubs = Path(tmp) / "publishers"; pubs.mkdir()
         for name, text in files.items():
-            Path(tmp, name).write_text(text)
-        return v.load_index(tmp)
+            (packages / name).write_text(text)
+        for name, text in ({"example.toml": PUBLISHER}
+                           if publishers is None
+                           else publishers).items():
+            (pubs / name).write_text(text)
+        return v.load_index(packages)
 
 
 class ValidateIndex(unittest.TestCase):
@@ -102,6 +132,44 @@ class ValidateIndex(unittest.TestCase):
         _, errors = run({"demo_pack.toml": bad})
         self.assertTrue(any("logo" in e for e in errors))
         self.assertTrue(any("author_url" in e for e in errors))
+
+    def test_unsigned_version_fails(self):
+        bad = "\n".join(line for line in GOOD.splitlines()
+                        if not line.startswith("signature"))
+        _, errors = run({"demo_pack.toml": bad})
+        self.assertTrue(any("signature is mandatory" in e
+                            for e in errors))
+
+    def test_bad_signature_fails(self):
+        bad = GOOD.replace('version = "1.0.0"', 'version = "1.0.1"')
+        _, errors = run({"demo_pack.toml": bad})
+        self.assertTrue(any("does not verify" in e for e in errors))
+
+    def test_unregistered_publisher_fails(self):
+        _, errors = run({"demo_pack.toml": GOOD}, publishers={})
+        self.assertTrue(any("publisher registry" in e
+                            or "not in the publisher registry" in e
+                            for e in errors))
+
+    def test_missing_publisher_field_fails(self):
+        bad = GOOD.replace('publisher = "example"\n', "")
+        _, errors = run({"demo_pack.toml": bad})
+        self.assertTrue(any("publisher is mandatory" in e
+                            for e in errors))
+
+    def test_bad_identity_signature_fails(self):
+        bad_pub = PUBLISHER.replace('name = "Example"',
+                                    'name = "Impostor"')
+        _, errors = run({"demo_pack.toml": GOOD},
+                        publishers={"example.toml": bad_pub})
+        self.assertTrue(any("identity_signature does not verify"
+                            in e for e in errors))
+
+    def test_bad_trust_level_fails(self):
+        bad_pub = PUBLISHER.replace('"community"', '"superuser"')
+        _, errors = run({"demo_pack.toml": GOOD},
+                        publishers={"example.toml": bad_pub})
+        self.assertTrue(any("trust_level" in e for e in errors))
 
     def test_bad_platform_fails(self):
         bad = GOOD.replace('"linux-x86_64"', '"amiga"')
