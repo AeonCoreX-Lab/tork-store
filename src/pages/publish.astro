@@ -50,7 +50,12 @@ import Base from '../layouts/Base.astro';
     <ul>
       <li>Publisher identity registration and Ed25519 signing are
       mandatory — unsigned versions cannot merge. The validator
-      verifies every signature cryptographically.</li>
+      verifies every signature cryptographically. Publishers may
+      also add a post-quantum ML-DSA-65 hybrid leg
+      (<code>mldsa_public_key</code> / <code>mldsa_signature</code>,
+      optional <code>sha384</code> pin); when present it must
+      verify. Classical-only entries remain valid during the
+      transition — see the signing guide.</li>
       <li>The package licence is mandatory and must be stated truthfully.</li>
       <li>Prebuilt versions carry an https artifact URL and a SHA-256 pin.</li>
       <li>Restricted components set <code>never_default = true</code> and are never enabled implicitly.</li>
