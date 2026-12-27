@@ -1,6 +1,16 @@
 {
-  "schema": 1,
+  "schema": 2,
   "store": "Tork Store",
+  "publishers": [
+    {
+      "id": "aeoncorex",
+      "name": "AeonCoreX",
+      "identity_url": "https://github.com/AeonCoreX-Lab",
+      "public_key": "ed25519:f15f874644d056d695eb209d319cfc1e40c39e286ab25312ff2c63199677de3d",
+      "trust_level": "official",
+      "identity_signature": "ed25519:2465fbd51f8c685e906b728cd96b0ca7eb3615dece0082d85da4177e6ca2bab27c04bf9cef97abdbe5a66f497469b756094f623991e0fd87352cd16212c3980a"
+    }
+  ],
   "packages": [
     {
       "package": {
@@ -9,6 +19,7 @@
         "kind": "module",
         "description": "daslang scripting, default enabled with GDScript alongside; neither replaces the other.",
         "author": "AeonCoreX",
+        "publisher": "aeoncorex",
         "licence": "BSD-3-Clause",
         "category": "scripting",
         "tags": [
@@ -45,7 +56,8 @@
         {
           "version": "0.1.0",
           "distribution": "source",
-          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue."
+          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue.",
+          "signature": "ed25519:08b988de1b542baf88dc8b76c571d935a1641df71e7e4b0d35fe3f80ec66fe3dad6896154bfce087635a81b066679517d290477966308423d26d7311f4350f09"
         }
       ]
     },
@@ -56,6 +68,7 @@
         "kind": "module",
         "description": "Physics core with Jolt as the default backend; other backends are opt-in.",
         "author": "AeonCoreX",
+        "publisher": "aeoncorex",
         "licence": "MIT",
         "category": "physics",
         "tags": [
@@ -93,7 +106,8 @@
         {
           "version": "0.1.0",
           "distribution": "builtin",
-          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue."
+          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue.",
+          "signature": "ed25519:36b13e6af53fb75d5dcc752bf2e00a159c12475a14e6b0acc33b1875c28902278e8d474ebdddffa91daa887dcc3fe2c7bec0a673c3fdfbad4ce29bac80989906"
         }
       ]
     },
@@ -104,6 +118,7 @@
         "kind": "module",
         "description": "Vehicle and tire physics Gem: Pacejka-style tires, suspension load transfer, drivetrain and assists.",
         "author": "AeonCoreX",
+        "publisher": "aeoncorex",
         "licence": "MIT",
         "category": "physics",
         "tags": [
@@ -144,7 +159,8 @@
         {
           "version": "0.1.0",
           "distribution": "source",
-          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue."
+          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue.",
+          "signature": "ed25519:bafedc5ea7585f66b384de03aeca0e16bb2fa0c58a1db613297248fa1e48cae956020614ba7c82af705533882dbc7d850123333021cf0f722318f96283160807"
         }
       ]
     }
