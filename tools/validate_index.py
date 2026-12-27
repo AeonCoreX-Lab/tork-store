@@ -1,21 +1,35 @@
 #!/usr/bin/env python3
 """Validate the Tork Store decentralised index.
 
-One TOML entry per package under index/packages/<name>.toml.
+One TOML entry per package under index/packages/<name>.toml and
+one identity record per publisher under index/publishers/<id>.toml.
 The index is data only: packages live in their publishers' own
 repositories (any git host) and artifacts are fetched from the
 publisher's release hosting, verified against the SHA-256 pin in
 the entry. This script is the automated check that runs on every
 publish pull request; merging stays a maintainer decision.
 
+Signature and publisher identity verification are mandatory here
+(modelled on the Spore registry, where signing is opt-in): every
+publisher record carries an Ed25519 public key plus a self-signed
+identity proof, and every package version carries a signature by
+its publisher's registered key over the canonical entry payload.
+Both are verified cryptographically; unsigned or badly signed
+entries are validation errors and cannot merge.
+
 Usage:
   validate_index.py [--emit-json PATH] [INDEX_DIR]
+  INDEX_DIR defaults to index/packages; publisher records are read
+  from the sibling index/publishers directory.
 """
 import json
 import re
 import sys
 import tomllib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tork_signing as ts  # noqa: E402
 
 KINDS = {"plugin", "asset", "module", "template"}
 DISTRIBUTIONS = {"source", "prebuilt", "builtin"}
@@ -28,12 +42,15 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]{1,63}$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 PACKAGE_KEYS = {"name", "title", "kind", "description", "author",
-                "licence", "category", "tags", "homepage",
+                "publisher", "licence", "category", "tags", "homepage",
                 "overview", "documentation", "logo", "author_url"}
 SOURCE_KEYS = {"repository", "ref"}
 COMPAT_KEYS = {"engine", "platforms"}
 VERSION_KEYS = {"version", "distribution", "artifact_url", "sha256",
-                "size_bytes", "notes", "released"}
+                "size_bytes", "notes", "released", "signature"}
+PUBLISHER_KEYS = {"id", "name", "identity_url", "public_key",
+                  "trust_level", "identity_signature"}
+TRUST_LEVELS = {"official", "verified", "community"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POLICY_KEYS = {"never_default"}
 
@@ -48,7 +65,101 @@ def _https(value):
     return isinstance(value, str) and value.startswith("https://")
 
 
-def validate_entry(path, data):
+def validate_publisher(path, data):
+    """One publisher identity record. Identity verification is
+    mandatory: a registered Ed25519 key, an https identity URL the
+    maintainer checks at review time, a trust level, and a
+    self-signed identity proof binding id + name + identity URL +
+    key (proving the publisher holds the private half)."""
+    errors = []
+    where = path.name
+    for section in data:
+        if section != "publisher":
+            errors.append(f"{where}: unknown section '[{section}]'")
+    pub = data.get("publisher", {})
+    _check_keys(pub, PUBLISHER_KEYS, where + " [publisher]", errors)
+    pid = str(pub.get("id", ""))
+    if not SLUG.match(pid):
+        errors.append(f"{where}: publisher id must be a lowercase slug")
+    if path.stem != pid:
+        errors.append(f"{where}: file name must match publisher id "
+                      f"'{pid}'")
+    if not str(pub.get("name", "")).strip():
+        errors.append(f"{where}: publisher.name is required")
+    if not _https(pub.get("identity_url", "")):
+        errors.append(f"{where}: publisher.identity_url must be https "
+                      "(the public identity a maintainer verifies, "
+                      "e.g. your git-host organisation page)")
+    if pub.get("trust_level") not in TRUST_LEVELS:
+        errors.append(f"{where}: trust_level must be one of "
+                      f"{sorted(TRUST_LEVELS)} (official/verified are "
+                      "maintainer-granted at review)")
+    public_key = str(pub.get("public_key", ""))
+    if not ts.ed25519_hex(public_key, 64):
+        errors.append(f"{where}: public_key must be an Ed25519 public "
+                      "key ('ed25519:' + 64 lowercase hex)")
+    signature = str(pub.get("identity_signature", ""))
+    if not ts.ed25519_hex(signature, 128):
+        errors.append(f"{where}: identity_signature is mandatory "
+                      "('ed25519:' + 128 lowercase hex, signing the "
+                      "canonical publisher payload)")
+    elif ts.ed25519_hex(public_key, 64):
+        payload = ts.publisher_payload(
+            pid, str(pub.get("name", "")),
+            str(pub.get("identity_url", "")), public_key)
+        result = ts.verify(payload, signature, public_key)
+        if result is None:
+            errors.append(f"{where}: no Ed25519 implementation "
+                          "available to verify identity_signature "
+                          "(install cryptography or openssl); "
+                          "refusing to accept it unverified")
+        elif not result:
+            errors.append(f"{where}: identity_signature does not "
+                          "verify against public_key")
+    return errors
+
+
+def load_publishers(publishers_dir):
+    """Returns ({id: record}, errors). The registry is mandatory:
+    a missing directory is an error, not an empty registry."""
+    publishers, errors = {}, []
+    directory = Path(publishers_dir)
+    if not directory.is_dir():
+        return publishers, [f"publisher registry {directory} missing: "
+                            "publisher identity records are mandatory"]
+    seen_normalised = {}
+    for path in sorted(directory.glob("*.toml")):
+        try:
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"{path.name}: TOML parse error: {exc}")
+            continue
+        errors.extend(validate_publisher(path, data))
+        record = data.get("publisher", {})
+        pid = str(record.get("id", path.stem))
+        if pid in publishers:
+            errors.append(f"{path.name}: duplicate publisher id '{pid}'")
+        normalised = re.sub(r"[-_]", "", pid)
+        if normalised in seen_normalised and \
+                seen_normalised[normalised] != pid:
+            errors.append(f"{path.name}: publisher id '{pid}' is "
+                          f"confusable with "
+                          f"'{seen_normalised[normalised]}' "
+                          "(anti-typosquatting)")
+        seen_normalised[normalised] = pid
+        publishers[pid] = record
+    if not publishers and not errors:
+        errors.append("publisher registry is empty")
+    return publishers, errors
+
+
+def validate_entry(path, data, publishers=None):
+    """publishers: {id: record} from load_publishers. When given,
+    the entry's publisher must be registered and every version
+    signature is verified cryptographically against that
+    publisher's key. When None (single-entry check without an
+    index), publisher/signature presence and form are still
+    mandatory; cryptographic verification happens in CI."""
     errors = []
     where = path.name
     for section in data:
@@ -67,6 +178,19 @@ def validate_entry(path, data):
     for field in ("title", "description", "author", "licence", "category"):
         if not str(pkg.get(field, "")).strip():
             errors.append(f"{where}: package.{field} is required")
+    publisher_id = str(pkg.get("publisher", ""))
+    if not SLUG.match(publisher_id):
+        errors.append(f"{where}: package.publisher is mandatory and "
+                      "must be a registered publisher id (lowercase "
+                      "slug, see index/publishers/)")
+    publisher = None
+    if publishers is not None and SLUG.match(publisher_id):
+        publisher = publishers.get(publisher_id)
+        if publisher is None:
+            errors.append(f"{where}: publisher '{publisher_id}' is not "
+                          "in the publisher registry (register "
+                          f"index/publishers/{publisher_id}.toml first; "
+                          "identity verification is mandatory)")
     if len(str(pkg.get("description", ""))) > 240:
         errors.append(f"{where}: description over 240 characters")
     tags = pkg.get("tags", [])
@@ -153,11 +277,39 @@ def validate_entry(path, data):
             if not SHA256.match(str(v.get("sha256", ""))):
                 errors.append(f"{where}: prebuilt {ver} needs a 64-hex "
                               "sha256 pin")
+        signature = str(v.get("signature", ""))
+        if not ts.ed25519_hex(signature, 128):
+            errors.append(f"{where}: version {ver} signature is "
+                          "mandatory ('ed25519:' + 128 lowercase hex, "
+                          "signed by the publisher's registered key; "
+                          "unsigned versions cannot merge)")
+        elif publisher is not None:
+            payload = ts.entry_payload(
+                str(name), ver, publisher_id,
+                str(src.get("repository", "")), str(src.get("ref", "")),
+                str(dist), str(v.get("artifact_url", "")),
+                str(v.get("sha256", "")))
+            result = ts.verify(payload, signature,
+                               str(publisher.get("public_key", "")))
+            if result is None:
+                errors.append(f"{where}: no Ed25519 implementation "
+                              f"available to verify version {ver} "
+                              "signature (install cryptography or "
+                              "openssl); refusing to accept it "
+                              "unverified")
+            elif not result:
+                errors.append(f"{where}: version {ver} signature does "
+                              f"not verify against publisher "
+                              f"'{publisher_id}' registered key")
     return errors
 
 
-def load_index(index_dir):
+def load_index(index_dir, publishers_dir=None):
     entries, errors = [], []
+    if publishers_dir is None:
+        publishers_dir = Path(index_dir).parent / "publishers"
+    publishers, publisher_errors = load_publishers(publishers_dir)
+    errors.extend(publisher_errors)
     seen_names, seen_normalised = {}, {}
     for path in sorted(Path(index_dir).glob("*.toml")):
         try:
@@ -165,7 +317,7 @@ def load_index(index_dir):
         except Exception as exc:  # parse error is a validation error
             errors.append(f"{path.name}: TOML parse error: {exc}")
             continue
-        errors.extend(validate_entry(path, data))
+        errors.extend(validate_entry(path, data, publishers))
         name = data.get("package", {}).get("name", path.stem)
         if name in seen_names:
             errors.append(f"{path.name}: duplicate package name '{name}'")
@@ -190,10 +342,12 @@ def load_index(index_dir):
     return entries, errors
 
 
-def emit_json(entries, out_path):
+def emit_json(entries, out_path, publishers=None):
     payload = {
-        "schema": 1,
+        "schema": 2,
         "store": "Tork Store",
+        "publishers": sorted(
+            (publishers or {}).values(), key=lambda p: p["id"]),
         "packages": sorted(
             entries, key=lambda e: e["package"]["name"]),
     }
@@ -216,9 +370,12 @@ def main(argv):
             print("ERROR:", error)
         print(f"index validation FAILED ({len(errors)} error(s))")
         return 1
-    print(f"index OK: {len(entries)} package(s)")
+    publishers, _ = load_publishers(
+        Path(index_dir).parent / "publishers")
+    print(f"index OK: {len(entries)} package(s), "
+          f"{len(publishers)} verified publisher(s)")
     if emit:
-        emit_json(entries, emit)
+        emit_json(entries, emit, publishers)
         print("wrote", emit)
     return 0
 
