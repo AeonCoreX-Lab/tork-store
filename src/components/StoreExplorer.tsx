@@ -13,7 +13,7 @@ type Pkg = {
 
 const KINDS = ['all', 'plugin', 'asset', 'module', 'template'];
 
-export default function StoreExplorer({ packages }: { packages: Pkg[] }) {
+export default function StoreExplorer({ packages, base = '' }: { packages: Pkg[]; base?: string }) {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
   const shown = useMemo(() => packages.filter((p) => {
@@ -56,7 +56,7 @@ export default function StoreExplorer({ packages }: { packages: Pkg[] }) {
                   {p.package.title.trim().charAt(0).toUpperCase()}
                 </span>
                 <div className="card-title">
-                  <h3>{p.package.title}</h3>
+                  <h3><a href={`${base}/packages/${p.package.name}/`}>{p.package.title}</a></h3>
                   <span className="pkg-name">{p.package.name}</span>
                 </div>
                 <span className={`badge kind-${p.package.kind}`}>{p.package.kind}</span>
@@ -75,6 +75,7 @@ export default function StoreExplorer({ packages }: { packages: Pkg[] }) {
                 {p.package.tags.map((t) => <span key={t}>{t}</span>)}
               </div>
               <div className="card-links">
+                <a href={`${base}/packages/${p.package.name}/`}>Details</a>
                 <a href={p.source.repository}>Source</a>
                 {latest.artifact_url && <a href={latest.artifact_url}>Artifact</a>}
                 {p.package.homepage && <a href={p.package.homepage}>Homepage</a>}
