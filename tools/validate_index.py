@@ -28,11 +28,13 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]{1,63}$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 PACKAGE_KEYS = {"name", "title", "kind", "description", "author",
-                "licence", "category", "tags", "homepage"}
+                "licence", "category", "tags", "homepage",
+                "overview", "documentation"}
 SOURCE_KEYS = {"repository", "ref"}
 COMPAT_KEYS = {"engine", "platforms"}
 VERSION_KEYS = {"version", "distribution", "artifact_url", "sha256",
-                "size_bytes", "notes"}
+                "size_bytes", "notes", "released"}
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POLICY_KEYS = {"never_default"}
 
 
@@ -51,7 +53,7 @@ def validate_entry(path, data):
     where = path.name
     for section in data:
         if section not in {"package", "source", "compatibility",
-                           "versions", "policy"}:
+                           "versions", "policy", "dependencies"}:
             errors.append(f"{where}: unknown section '[{section}]'")
     pkg = data.get("package", {})
     _check_keys(pkg, PACKAGE_KEYS, where + " [package]", errors)
@@ -73,6 +75,26 @@ def validate_entry(path, data):
         errors.append(f"{where}: tags must be a list of slugs")
     if "homepage" in pkg and not _https(pkg["homepage"]):
         errors.append(f"{where}: homepage must be https")
+    if "documentation" in pkg and not _https(pkg["documentation"]):
+        errors.append(f"{where}: documentation must be https")
+    if "overview" in pkg and not (
+            isinstance(pkg["overview"], str)
+            and 0 < len(pkg["overview"].strip()) <= 2000):
+        errors.append(f"{where}: overview must be 1-2000 characters")
+
+    deps = data.get("dependencies", {})
+    if not isinstance(deps, dict):
+        errors.append(f"{where}: [dependencies] must be a table")
+        deps = {}
+    for dep, req in deps.items():
+        if not SLUG.match(str(dep)):
+            errors.append(f"{where}: dependency '{dep}' is not a slug")
+        if dep == name:
+            errors.append(f"{where}: package cannot depend on itself")
+        if not str(req).strip():
+            errors.append(
+                f"{where}: dependency '{dep}' needs a version "
+                "requirement")
 
     src = data.get("source", {})
     _check_keys(src, SOURCE_KEYS, where + " [source]", errors)
@@ -109,6 +131,8 @@ def validate_entry(path, data):
         if ver in seen:
             errors.append(f"{where}: duplicate version '{ver}'")
         seen.add(ver)
+        if "released" in v and not DATE.match(str(v["released"])):
+            errors.append(f"{where}: released must be YYYY-MM-DD")
         dist = v.get("distribution")
         if dist not in DISTRIBUTIONS:
             errors.append(f"{where}: distribution must be one of "
@@ -145,6 +169,13 @@ def load_index(index_dir):
                 f"'{seen_normalised[normalised]}' (anti-typosquatting)")
         seen_normalised[normalised] = name
         entries.append(data)
+    for entry in entries:
+        owner = entry.get("package", {}).get("name", "?")
+        for dep in entry.get("dependencies", {}):
+            if dep not in seen_names:
+                errors.append(
+                    f"{owner}.toml: dependency '{dep}' is not in "
+                    "the index (list it first)")
     if not entries and not errors:
         errors.append("index is empty")
     return entries, errors
