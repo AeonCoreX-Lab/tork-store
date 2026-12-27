@@ -85,7 +85,9 @@ python3 tools/tork_publish.py pr my_plugin.toml \
 ```
 
 This copies the entry into `index/packages/`, validates the
-whole index, and prints the exact `git`/`gh` commands to open
+whole index, regenerates the checked-in `index.json` and the
+crates.io-style `sparse/` tree in your checkout (so CI freshness
+checks pass), and prints the exact `git`/`gh` commands to open
 the PR. The tool itself never pushes and never asks for a
 token; you run those commands with your own account.
 
