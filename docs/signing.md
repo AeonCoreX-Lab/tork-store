@@ -139,3 +139,15 @@ identity URL before merging it.
   time; verification happens at the index gate and the checksum
   pin at install. Install-time signature verification in the
   Module Hub is future work, not claimed.
+
+## Post-quantum hybrid leg (ML-DSA-65)
+
+Additive transition: a publisher may register
+`mldsa_public_key` (`mldsa65:` + 3904 hex, FIPS 204 ML-DSA-65)
+and a version may carry `mldsa_signature` (`mldsa65:` + 6618 hex)
+over the same canonical payload, plus an optional `sha384` pin.
+When present, the ML-DSA leg must verify — if no ML-DSA
+implementation is available the validator fails loud rather than
+accepting it unverified. Classical-only entries remain valid
+during the transition; mandatory Ed25519 is unchanged. Entry
+size grows by roughly 5 KB when the leg is present.
