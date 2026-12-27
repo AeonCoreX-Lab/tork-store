@@ -8,6 +8,8 @@ licence = "MIT"
 category = "physics"
 tags = ["physics", "jolt", "rigid-body"]
 homepage = "https://aeoncorex-lab.github.io/torkengine-website/"
+overview = "Physics core for TorkEngine with Jolt as the default backend. Other backends (Rapier, Avian, Bullet, ReactPhysics3D, Newton, and source-built PhysX) are opt-in modules, never defaults, so a game ships only the physics it actually uses."
+documentation = "https://aeoncorex-lab.github.io/torkengine-website/"
 
 [source]
 repository = "https://github.com/AeonCoreX-Lab/TorkEngine"
