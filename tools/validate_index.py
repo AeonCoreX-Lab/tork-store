@@ -49,9 +49,10 @@ PACKAGE_KEYS = {"name", "title", "kind", "description", "author",
 SOURCE_KEYS = {"repository", "ref"}
 COMPAT_KEYS = {"engine", "platforms"}
 VERSION_KEYS = {"version", "distribution", "artifact_url", "sha256",
-                "size_bytes", "notes", "released", "signature"}
+                "size_bytes", "notes", "released", "signature",
+                "mldsa_signature", "sha384"}
 PUBLISHER_KEYS = {"id", "name", "identity_url", "public_key",
-                  "trust_level", "identity_signature"}
+                  "trust_level", "identity_signature", "mldsa_public_key"}
 TRUST_LEVELS = {"official", "verified", "community"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POLICY_KEYS = {"never_default"}
@@ -303,6 +304,41 @@ def validate_entry(path, data, publishers=None):
                 errors.append(f"{where}: version {ver} signature does "
                               f"not verify against publisher "
                               f"'{publisher_id}' registered key")
+        sha384 = str(v.get("sha384", ""))
+        if sha384 and not re.fullmatch(r"[0-9a-f]{96}", sha384):
+            errors.append(f"{where}: version {ver} sha384 must be "
+                          "96 lowercase hex when present")
+        mldsa_sig = str(v.get("mldsa_signature", ""))
+        if mldsa_sig:
+            if not ts.mldsa_hex(mldsa_sig, ts.MLDSA65_SIG_BYTES,
+                                "mldsa65:"):
+                errors.append(f"{where}: version {ver} "
+                              "mldsa_signature must be 'mldsa65:' + "
+                              "6618 lowercase hex (ML-DSA-65)")
+            elif publisher is None or not ts.mldsa_hex(
+                    str(publisher.get("mldsa_public_key", "")),
+                    ts.MLDSA65_PK_BYTES, "mldsa65:"):
+                errors.append(f"{where}: version {ver} carries "
+                              "mldsa_signature but publisher has no "
+                              "registered mldsa_public_key")
+            else:
+                payload = ts.entry_payload(
+                    str(name), ver, publisher_id,
+                    str(src.get("repository", "")),
+                    str(src.get("ref", "")), str(dist),
+                    str(v.get("artifact_url", "")),
+                    str(v.get("sha256", "")))
+                result = ts.verify_mldsa(
+                    payload, mldsa_sig,
+                    str(publisher.get("mldsa_public_key", "")))
+                if result is None:
+                    errors.append(f"{where}: no ML-DSA implementation "
+                                  f"available to verify version {ver} "
+                                  "mldsa_signature; refusing to "
+                                  "accept it unverified")
+                elif not result:
+                    errors.append(f"{where}: version {ver} "
+                                  "mldsa_signature does not verify")
     return errors
 
 
