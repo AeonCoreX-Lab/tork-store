@@ -63,6 +63,10 @@ def render_entry(fields):
         f"category = {_toml_str(fields['category'])}",
         f"tags = {_toml_list(fields['tags'])}",
     ]
+    if fields.get("logo"):
+        lines.append(f"logo = {_toml_str(fields['logo'])}")
+    if fields.get("author_url"):
+        lines.append(f"author_url = {_toml_str(fields['author_url'])}")
     if fields.get("homepage"):
         lines.append(f"homepage = {_toml_str(fields['homepage'])}")
     if fields.get("overview"):
@@ -133,6 +137,8 @@ def cmd_init(args):
         "tags": [t.strip() for t in (args.tags or "").split(",")
                  if t.strip()],
         "homepage": args.homepage or "",
+        "logo": getattr(args, "logo", "") or "",
+        "author_url": getattr(args, "author_url", "") or "",
         "overview": getattr(args, "overview", "") or "",
         "documentation": getattr(args, "documentation", "") or "",
         "dependencies": [tuple(d.split("=", 1)) if "=" in d
@@ -276,6 +282,12 @@ def main(argv=None):
     p.add_argument("--licence"); p.add_argument("--category")
     p.add_argument("--tags", help="comma-separated slugs")
     p.add_argument("--homepage")
+    p.add_argument("--logo",
+                   help="https URL of the package/developer logo image "
+                        "(png/jpg/webp/svg), shown on the card and page")
+    p.add_argument("--author-url",
+                   help="https developer profile/website URL, linked "
+                        "from the author name")
     p.add_argument("--overview",
                    help="long overview for the package page "
                         "(max 2000 chars)")
