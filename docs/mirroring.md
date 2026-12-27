@@ -39,7 +39,7 @@ mirroring cheap.
 Trust travels with the data, not the host. Every version in the
 index is Ed25519-signed by its registered publisher and every
 publisher record is self-signed (see
-[`publisher-identity.md`](publisher-identity.md)), so a mirror
+[`publisher-identity.md`](https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publisher-identity.md)), so a mirror
 cannot quietly alter an entry — changed signed fields fail
 validation. What a mirror *can* do is serve a stale index, or
 add/remove whole entries; users who care should prefer mirrors
