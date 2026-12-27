@@ -1,0 +1,61 @@
+{
+  "entry": {
+    "compatibility": {
+      "engine": "0.1.x",
+      "platforms": [
+        "linux-x86_64",
+        "linux-arm64",
+        "windows-x86_64",
+        "windows-arm64",
+        "macos-arm64",
+        "android-arm64",
+        "googlebook-x86_64",
+        "googlebook-arm64"
+      ]
+    },
+    "package": {
+      "author": "AeonCoreX",
+      "author_url": "https://github.com/AeonCoreX-Lab",
+      "category": "scripting",
+      "description": "daslang scripting, default enabled with GDScript alongside; neither replaces the other.",
+      "documentation": "https://aeoncorex-lab.github.io/torkengine-website/",
+      "homepage": "https://aeoncorex-lab.github.io/torkengine-website/",
+      "kind": "module",
+      "licence": "BSD-3-Clause",
+      "logo": "https://aeoncorex-lab.github.io/tork-store/logo.png",
+      "name": "tork_daslang",
+      "overview": "daslang (daScript) scripting for TorkEngine, default enabled with GDScript alongside it; neither language replaces the other. The native SDK is source-built and linked in CI; AOT/JIT are not linked and fail with an explicit error.",
+      "publisher": "aeoncorex",
+      "tags": [
+        "scripting",
+        "daslang"
+      ],
+      "title": "daslang Scripting"
+    },
+    "policy": {
+      "never_default": false
+    },
+    "source": {
+      "ref": "main",
+      "repository": "https://github.com/AeonCoreX-Lab/TorkEngine"
+    },
+    "versions": [
+      {
+        "distribution": "source",
+        "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue.",
+        "signature": "ed25519:08b988de1b542baf88dc8b76c571d935a1641df71e7e4b0d35fe3f80ec66fe3dad6896154bfce087635a81b066679517d290477966308423d26d7311f4350f09",
+        "version": "0.1.0"
+      }
+    ]
+  },
+  "publisher": {
+    "id": "aeoncorex",
+    "identity_signature": "ed25519:2465fbd51f8c685e906b728cd96b0ca7eb3615dece0082d85da4177e6ca2bab27c04bf9cef97abdbe5a66f497469b756094f623991e0fd87352cd16212c3980a",
+    "identity_url": "https://github.com/AeonCoreX-Lab",
+    "name": "AeonCoreX",
+    "public_key": "ed25519:f15f874644d056d695eb209d319cfc1e40c39e286ab25312ff2c63199677de3d",
+    "trust_level": "official"
+  },
+  "schema": 1,
+  "store": "Tork Store"
+}
