@@ -30,6 +30,10 @@ There is no store server and no central package hosting.
   asset library; Tork modules resolve through the Hub.
 - Anyone can mirror or fork the index; the editor index URL is a
   project setting (`tork/store_index_url`).
+- Every package gets a dedicated page on the website
+  (`/packages/<name>/`) with overview, documentation links,
+  version history, dependencies and install instructions, all
+  generated from its index entry.
 
 ## Publish a package
 
