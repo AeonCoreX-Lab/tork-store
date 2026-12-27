@@ -33,7 +33,14 @@ There is no store server and no central package hosting.
   publisher registers an Ed25519 key with a self-signed identity
   record a maintainer checks, and every version is signed by that
   key. The validator verifies signatures cryptographically;
-  unsigned versions cannot merge. See
+  unsigned versions cannot merge. An additive post-quantum
+  **ML-DSA-65 hybrid leg** (FIPS 204) may sit beside Ed25519
+  (`mldsa_public_key` / `mldsa_signature`, optional `sha384`
+  pin): when present it must verify — the validator fails loud
+  if no ML-DSA implementation is available — while
+  classical-only entries remain valid during the transition.
+  Official entries have not yet been re-signed with the leg.
+  See
   [`docs/publisher-identity.md`](docs/publisher-identity.md) and
   [`docs/signing.md`](docs/signing.md).
 - The editor's **Tork Hub** dock reads this index next to the
@@ -65,8 +72,9 @@ see [`docs/publish-tool.md`](docs/publish-tool.md).
 ## Honest limits
 
 - Free/open packages only for now: no payments, no paid listings.
-- Integrity is the mandatory Ed25519 publisher signature plus the
-  SHA-256 pin and maintainer review. Identity verification is
+- Integrity is the mandatory Ed25519 publisher signature (plus the
+  optional ML-DSA-65 hybrid leg, pre-1.0/unaudited crate, when a
+  publisher adds it) plus the SHA-256 pin and maintainer review. Identity verification is
   maintainer review of a public identity URL plus key-possession
   proof — not government ID or a transparency log; there is no
   revocation list yet, and the editor dock does not yet verify
