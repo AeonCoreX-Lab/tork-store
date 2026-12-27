@@ -8,6 +8,8 @@ licence = "MIT"
 category = "physics"
 tags = ["vehicle", "racing", "tire"]
 homepage = "https://aeoncorex-lab.github.io/torkengine-website/"
+overview = "Vehicle and tire physics Gem: Pacejka-style tires with a multi-contact patch, suspension load transfer, drivetrain (gears, clutch, LSD, FWD/RWD/AWD, turbo), surface grip with tire temperature and wear, and simcade assists (ABS, TCS, stability, auto-countersteer) at a deterministic 120 Hz."
+documentation = "https://aeoncorex-lab.github.io/torkengine-website/"
 
 [source]
 repository = "https://github.com/AeonCoreX-Lab/TorkEngine"
@@ -16,6 +18,9 @@ ref = "main"
 [compatibility]
 engine = "0.1.x"
 platforms = ["linux-x86_64", "linux-arm64", "windows-x86_64", "windows-arm64", "macos-arm64", "android-arm64", "googlebook-x86_64", "googlebook-arm64"]
+
+[dependencies]
+tork_physics = ">=0.1.0"
 
 [policy]
 never_default = false
