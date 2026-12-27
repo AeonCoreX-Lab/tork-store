@@ -29,7 +29,7 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 PACKAGE_KEYS = {"name", "title", "kind", "description", "author",
                 "licence", "category", "tags", "homepage",
-                "overview", "documentation"}
+                "overview", "documentation", "logo", "author_url"}
 SOURCE_KEYS = {"repository", "ref"}
 COMPAT_KEYS = {"engine", "platforms"}
 VERSION_KEYS = {"version", "distribution", "artifact_url", "sha256",
@@ -77,6 +77,15 @@ def validate_entry(path, data):
         errors.append(f"{where}: homepage must be https")
     if "documentation" in pkg and not _https(pkg["documentation"]):
         errors.append(f"{where}: documentation must be https")
+    if "author_url" in pkg and not _https(pkg["author_url"]):
+        errors.append(f"{where}: author_url must be https")
+    if "logo" in pkg:
+        logo = str(pkg["logo"])
+        path = logo.split("?", 1)[0].split("#", 1)[0].lower()
+        if not _https(logo) or not path.endswith(
+                (".png", ".jpg", ".jpeg", ".webp", ".svg")):
+            errors.append(f"{where}: logo must be an https image URL "
+                          "(png/jpg/webp/svg)")
     if "overview" in pkg and not (
             isinstance(pkg["overview"], str)
             and 0 < len(pkg["overview"].strip()) <= 2000):
