@@ -45,14 +45,17 @@ const tabs = [
   description={meta.description}>
   <p class="crumb"><a href={`${base}/`}>← Browse</a> / {meta.category} / {meta.name}</p>
   <section class="pkg-hero">
-    <span class={`avatar big kind-${meta.kind}`} aria-hidden="true">
-      {meta.title.trim().charAt(0).toUpperCase()}
-    </span>
+    {meta.logo
+      ? <img class="avatar big logo" src={meta.logo} alt="" />
+      : <span class={`avatar big kind-${meta.kind}`} aria-hidden="true">
+          {meta.title.trim().charAt(0).toUpperCase()}
+        </span>}
     <div class="pkg-hero-main">
       <h1>{meta.title}
         <span class={`badge kind-${meta.kind}`}>{meta.kind}</span>
       </h1>
-      <p class="pkg-name">{meta.name} · v{latest.version} · by {meta.author}</p>
+      <p class="pkg-name">{meta.name} · v{latest.version} · by {meta.author_url
+        ? <a href={meta.author_url}>{meta.author}</a> : meta.author}</p>
       <p class="pkg-desc">{meta.description}</p>
       <div class="tags">{meta.tags.map((t) => <span>{t}</span>)}</div>
     </div>
