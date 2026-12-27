@@ -88,6 +88,21 @@ class ValidateIndex(unittest.TestCase):
         _, errors = run({"demo_pack.toml": bad})
         self.assertTrue(any("documentation" in e for e in errors))
 
+    def test_logo_and_author_url_pass(self):
+        good = GOOD.replace('tags = ["demo"]',
+            'tags = ["demo"]\nlogo = "https://example.com/logo.png"\n'
+            'author_url = "https://example.com/dev"')
+        _, errors = run({"demo_pack.toml": good})
+        self.assertEqual(errors, [])
+
+    def test_bad_logo_and_author_url_fail(self):
+        bad = GOOD.replace('tags = ["demo"]',
+            'tags = ["demo"]\nlogo = "http://example.com/logo.gif"\n'
+            'author_url = "http://example.com/dev"')
+        _, errors = run({"demo_pack.toml": bad})
+        self.assertTrue(any("logo" in e for e in errors))
+        self.assertTrue(any("author_url" in e for e in errors))
+
     def test_bad_platform_fails(self):
         bad = GOOD.replace('"linux-x86_64"', '"amiga"')
         _, errors = run({"demo_pack.toml": bad})
