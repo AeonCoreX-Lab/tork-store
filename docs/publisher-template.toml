@@ -1,0 +1,14 @@
+# Publisher identity record template. Do not hand-write the
+# signature: generate this file with the publish tool —
+#   python3 tools/tork_publish.py keygen
+#   python3 tools/tork_publish.py publisher --id your_id \
+#       --name "Your Name" --identity-url https://github.com/your_id
+# then include it in your first publish PR as
+# index/publishers/your_id.toml. See docs/signing.md.
+[publisher]
+id = "your_id"                 # lowercase slug, matches the file name
+name = "Your Name"             # display name
+identity_url = "https://github.com/your_id"  # public identity a maintainer verifies
+public_key = "ed25519:<64 lowercase hex>"
+trust_level = "community"      # verified/official are maintainer-granted
+identity_signature = "ed25519:<128 lowercase hex>"
