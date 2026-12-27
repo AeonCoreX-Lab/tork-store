@@ -17,5 +17,7 @@ jobs:
         run: |
           python3 tools/validate_index.py --emit-json /tmp/index.json
           diff index.json /tmp/index.json
+      - name: Sparse index is fresh
+        run: python3 tools/validate_index.py --check-sparse sparse
       - name: Validator tests
         run: python3 -m unittest discover -s tests -v
