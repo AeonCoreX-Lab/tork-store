@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
 """tork publish — dedicated publishing tool for Tork Store developers.
 
-Stdlib only, no account, no server. Commands:
+Stdlib only (Ed25519 via OpenSSL), no account, no server. Commands:
 
-  init      create a store index entry (manifest) from flags or prompts
+  keygen    create your Ed25519 signing key (one-time)
+  publisher create your publisher identity record (one-time;
+            identity verification is mandatory in the Tork Store)
+  init      create a signed store index entry from flags or prompts
   checksum  print SHA-256 + size of a prebuilt artifact file
   validate  validate one entry, optionally against an existing index
-  pr        copy a validated entry into a local index checkout and
-            print the exact git/gh commands to open the publish PR
+            (with --index, signatures verify cryptographically)
+  pr        copy a validated entry (and publisher record) into a
+            local index checkout and print the exact git/gh commands
+            to open the publish PR
 
+Signing is mandatory: every version is signed by its publisher's
+registered key, and the validator verifies it before merge.
 Publishing stays a pull request: CI validates, a maintainer merges
-manually. This tool never pushes and never asks for credentials.
+manually. This tool never pushes and never asks for credentials;
+your private signing key never leaves your machine.
 
 Usage:
-  tork_publish.py init --name my_plugin --title "My Plugin" ...
+  tork_publish.py keygen
+  tork_publish.py publisher --id my_id --name "My Name" \\
+      --identity-url https://github.com/my_id
+  tork_publish.py init --name my_plugin --publisher my_id ...
   tork_publish.py checksum dist/my_plugin-1.0.0.tar.gz
   tork_publish.py validate my_plugin.toml --index index/packages
   tork_publish.py pr my_plugin.toml --index-checkout ../tork-store
@@ -21,6 +32,7 @@ Usage:
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -28,7 +40,10 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tork_signing as ts  # noqa: E402
 import validate_index as vi  # noqa: E402
+
+DEFAULT_KEY = "~/.config/tork/signing.key"
 
 DEFAULT_PLATFORMS = ["linux-x86_64", "windows-x86_64", "android-arm64"]
 
@@ -59,6 +74,7 @@ def render_entry(fields):
         f"kind = {_toml_str(fields['kind'])}",
         f"description = {_toml_str(fields['description'])}",
         f"author = {_toml_str(fields['author'])}",
+        f"publisher = {_toml_str(fields['publisher'])}",
         f"licence = {_toml_str(fields['licence'])}",
         f"category = {_toml_str(fields['category'])}",
         f"tags = {_toml_list(fields['tags'])}",
@@ -106,7 +122,77 @@ def render_entry(fields):
         ]
     if fields.get("notes"):
         lines.append(f"notes = {_toml_str(fields['notes'])}")
+    lines.append(f"signature = {_toml_str(fields['signature'])}")
     return "\n".join(lines) + "\n"
+
+
+def signing_key_path(args):
+    path = Path(getattr(args, "signing_key", None)
+                or os.environ.get("TORK_SIGNING_KEY")
+                or DEFAULT_KEY).expanduser()
+    if not path.exists():
+        raise SystemExit(
+            f"signing key {path} not found — signing is mandatory. "
+            "Run `tork_publish.py keygen` once, then register your "
+            "publisher identity with `tork_publish.py publisher`.")
+    return path
+
+
+def cmd_keygen(args):
+    path = Path(args.out or DEFAULT_KEY).expanduser()
+    public = ts.keygen(path, force=args.force)
+    print(f"private key: {path} (mode 0600)")
+    print(f"public key:  {public}")
+    print(f"fingerprint: {ts.fingerprint(public)}")
+    print("The private key is a secret: never commit it, never share "
+          "it, back it up somewhere safe. Next: "
+          "`tork_publish.py publisher --id <your-id> ...`")
+    return 0
+
+
+def cmd_publisher(args):
+    key = signing_key_path(args)
+    public = ts.public_key_of(key)
+    pid = _prompt("--id (lowercase slug)", args.id)
+    name = _prompt("--name (display name)", args.name)
+    identity_url = _prompt(
+        "--identity-url (https public identity, e.g. git-host page)",
+        args.identity_url)
+    signature = ts.sign(
+        ts.publisher_payload(pid, name, identity_url, public), key)
+    text = "\n".join([
+        "# Publisher identity record. Identity verification is",
+        "# mandatory: a maintainer checks identity_url at review,",
+        "# and identity_signature proves you hold the private half",
+        "# of public_key. See docs/signing.md.",
+        "[publisher]",
+        f"id = {_toml_str(pid)}",
+        f"name = {_toml_str(name)}",
+        f"identity_url = {_toml_str(identity_url)}",
+        f"public_key = {_toml_str(public)}",
+        f"trust_level = {_toml_str(args.trust_level)}",
+        f"identity_signature = {_toml_str(signature)}",
+    ]) + "\n"
+    out = Path(args.out) if args.out else Path(f"{pid}.toml")
+    if out.exists() and not args.force:
+        raise SystemExit(f"{out} exists; pass --force to overwrite")
+    out.write_text(text, encoding="utf-8")
+    errors = vi.validate_publisher(
+        out, tomllib.loads(text))
+    if errors:
+        for error in errors:
+            print("ERROR:", error)
+        print(f"wrote {out} but it does NOT validate yet")
+        return 1
+    print(f"wrote {out} — identity record validates OK "
+          f"(fingerprint {ts.fingerprint(public)})")
+    if args.trust_level != "community":
+        print("note: official/verified trust levels are "
+              "maintainer-granted at review; expect a downgrade to "
+              "community unless the maintainer agrees.")
+    print("next: include it in your publish PR under "
+          "index/publishers/ (tork_publish.py pr --publisher-file)")
+    return 0
 
 
 def _prompt(label, current, required=True):
@@ -131,6 +217,9 @@ def cmd_init(args):
         "description": _prompt("--description (max 240 chars)",
                                args.description),
         "author": _prompt("--author", args.author),
+        "publisher": _prompt(
+            "--publisher (your registered publisher id)",
+            getattr(args, "publisher", None)),
         "licence": _prompt("--licence (real licence, mandatory)",
                            args.licence),
         "category": _prompt("--category", args.category),
@@ -167,6 +256,19 @@ def cmd_init(args):
         fields.update(artifact_url=args.artifact_url, sha256=digest,
                       size_bytes=size)
         print(f"artifact sha256 {digest} ({size} bytes)")
+    key = signing_key_path(args)
+    payload = ts.entry_payload(
+        fields["name"], fields["version"], fields["publisher"],
+        fields["repository"], fields["ref"], fields["distribution"],
+        fields.get("artifact_url", ""), fields.get("sha256", ""))
+    fields["signature"] = ts.sign(payload, key)
+    if ts.verify(payload, fields["signature"],
+                 ts.public_key_of(key)) is not True:
+        raise SystemExit("signature self-check failed; entry not "
+                         "written")
+    print(f"signed by publisher '{fields['publisher']}' "
+          f"(key fingerprint "
+          f"{ts.fingerprint(ts.public_key_of(key))})")
     text = render_entry(fields)
     out = Path(args.out) if args.out else Path(f"{fields['name']}.toml")
     if out.exists() and not args.force:
@@ -201,7 +303,15 @@ def validate_entry_file(path, index_dir=None):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
         return [f"{path.name}: TOML parse error: {exc}"]
-    errors = vi.validate_entry(path, data)
+    publishers = None
+    if index_dir:
+        # Full check: publisher must be registered and the version
+        # signature must verify against their key.
+        publishers, pub_errors = vi.load_publishers(
+            Path(index_dir).parent / "publishers")
+        if pub_errors:
+            return pub_errors
+    errors = vi.validate_entry(path, data, publishers)
     if index_dir:
         name = data.get("package", {}).get("name", "")
         normalised = re.sub(r"[-_]", "", str(name))
@@ -233,11 +343,22 @@ def cmd_pr(args):
     if not packages.is_dir():
         raise SystemExit(f"{packages} not found — --index-checkout must "
                          "be a clone/fork of the tork-store index repo")
+    added = [f"index/packages/{entry.name}"]
+    publisher_file = getattr(args, "publisher_file", None)
+    if publisher_file:
+        # Copy the identity record first so signature verification
+        # against the registry can run on a first publish.
+        publishers_dir = checkout / "index" / "publishers"
+        publishers_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(publisher_file,
+                        publishers_dir / Path(publisher_file).name)
+        added.append(
+            f"index/publishers/{Path(publisher_file).name}")
     errors = validate_entry_file(entry, packages)
     if errors:
         for error in errors:
             print("ERROR:", error)
-        print("fix the entry first; nothing copied")
+        print("fix the entry first; entry not copied")
         return 1
     dest = packages / entry.name
     action = "update" if dest.exists() else "add"
@@ -255,13 +376,14 @@ def cmd_pr(args):
     print("\nOpen the publish PR from your fork:")
     print(f"  cd {checkout}")
     print(f"  git checkout -b {branch}")
-    print(f"  git add index/packages/{entry.name}")
+    print(f"  git add {' '.join(added)}")
     print(f"  git commit -m \"Publish {name} to the Tork Store index\"")
     print(f"  git push origin {branch}")
     print("  gh pr create --repo AeonCoreX-Lab/tork-store "
           f"--title \"Publish {name}\" "
-          "--body \"Licence, source and checksum pins stated in the "
-          "entry; validated with tork publish.\"")
+          "--body \"Licence, source, checksum pins and publisher "
+          "signature stated in the entry; validated with tork "
+          "publish.\"")
     print("\nCI validates automatically; a maintainer reviews and "
           "merges manually. There is no auto-merge.")
     return 0
@@ -274,11 +396,41 @@ def main(argv=None):
                     "decentralised index.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("init", help="create an index entry manifest")
+    p = sub.add_parser("keygen", help="create your Ed25519 signing "
+                       "key (one-time; signing is mandatory)")
+    p.add_argument("--out", help=f"private key path "
+                   f"(default {DEFAULT_KEY})")
+    p.add_argument("--force", action="store_true",
+                   help="replace an existing key (key rotation)")
+    p.set_defaults(func=cmd_keygen)
+
+    p = sub.add_parser("publisher", help="create your publisher "
+                       "identity record (one-time, mandatory)")
+    p.add_argument("--id", help="publisher id (lowercase slug)")
+    p.add_argument("--name", help="display name")
+    p.add_argument("--identity-url",
+                   help="https public identity a maintainer verifies")
+    p.add_argument("--trust-level", default="community",
+                   choices=sorted(vi.TRUST_LEVELS),
+                   help="official/verified are maintainer-granted")
+    p.add_argument("--signing-key",
+                   help=f"private key path (default {DEFAULT_KEY} "
+                        "or $TORK_SIGNING_KEY)")
+    p.add_argument("--out"); p.add_argument("--force",
+                                            action="store_true")
+    p.set_defaults(func=cmd_publisher)
+
+    p = sub.add_parser("init", help="create a signed index entry "
+                       "manifest")
     p.add_argument("--name"); p.add_argument("--title")
     p.add_argument("--kind", default="plugin",
                    choices=sorted(vi.KINDS))
     p.add_argument("--description"); p.add_argument("--author")
+    p.add_argument("--publisher",
+                   help="your registered publisher id (mandatory)")
+    p.add_argument("--signing-key",
+                   help=f"private key path (default {DEFAULT_KEY} "
+                        "or $TORK_SIGNING_KEY)")
     p.add_argument("--licence"); p.add_argument("--category")
     p.add_argument("--tags", help="comma-separated slugs")
     p.add_argument("--homepage")
@@ -326,6 +478,9 @@ def main(argv=None):
                        "index checkout")
     p.add_argument("entry")
     p.add_argument("--index-checkout", required=True)
+    p.add_argument("--publisher-file",
+                   help="your publisher identity record, copied into "
+                        "index/publishers/ (first publish)")
     p.add_argument("--branch")
     p.set_defaults(func=cmd_pr)
 
