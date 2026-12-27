@@ -186,6 +186,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 3rem
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(0, 0, 0, 0.35);
   transition: transform 0.25s var(--ease);
 }
+.avatar.logo { object-fit: cover; background: var(--panel-2); }
 .card:hover .avatar { transform: scale(1.07) rotate(-3deg); }
 .card.kind-plugin .avatar { background: linear-gradient(140deg, var(--orange-2), #c4520f); }
 .card.kind-asset .avatar { background: linear-gradient(140deg, #3fae7a, #1d6b48); }
