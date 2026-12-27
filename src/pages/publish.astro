@@ -17,6 +17,24 @@ import Base from '../layouts/Base.astro';
       a maintainer reviews licence, source and checksum pins and
       merges manually. There is no auto-merge.</li>
     </ol>
+    <h2>The publish tool</h2>
+    <p>Developers get a dedicated CLI, <code>tork publish</code>
+    (<code>tools/tork_publish.py</code> in the index repository,
+    Python 3.11+, no account or token needed):</p>
+    <ol>
+      <li><code>init</code> — create the entry manifest from flags
+      or prompts; for prebuilt releases the SHA-256 pin is
+      computed from the artifact file, never typed.</li>
+      <li><code>checksum</code> — print an artifact's SHA-256 and size.</li>
+      <li><code>validate</code> — run the same validator CI runs,
+      including the anti-typosquatting check against the index.</li>
+      <li><code>pr</code> — copy the entry into your fork checkout,
+      validate the whole index, and print the exact commands to
+      open the pull request.</li>
+    </ol>
+    <p>The tool prepares and validates; it never pushes.
+    Publishing is still CI validation plus manual maintainer
+    merge.</p>
     <h2>Rules</h2>
     <ul>
       <li>The package licence is mandatory and must be stated truthfully.</li>
