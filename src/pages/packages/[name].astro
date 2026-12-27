@@ -1,0 +1,198 @@
+---
+import Base from '../../layouts/Base.astro';
+import index from '../../../index.json';
+
+export function getStaticPaths() {
+  return index.packages.map((p) => ({
+    params: { name: p.package.name },
+    props: { pkg: p },
+  }));
+}
+
+const { pkg } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const meta = pkg.package;
+const versions = [...pkg.versions].reverse();
+const latest = versions[0];
+const deps = Object.entries(pkg.dependencies ?? {});
+const byName = Object.fromEntries(
+  index.packages.map((p) => [p.package.name, p]));
+const fmtSize = (n) => n >= 1048576
+  ? `${(n / 1048576).toFixed(1)} MiB`
+  : `${Math.max(1, Math.round(n / 1024))} KiB`;
+const installNote = {
+  builtin: 'Ships inside the engine. Enable it in the editor module panel; nothing to download.',
+  source: 'Source distribution. The Module Hub fetches it from the publisher repository, pins it in tork.lock and caches it offline.',
+  prebuilt: 'Prebuilt distribution. The Module Hub downloads the artifact from the publisher hosting and verifies it against the SHA-256 pin below before use.',
+}[latest.distribution];
+const lockSnippet = [
+  '# tork.lock (written by the Module Hub resolver)',
+  '[[module]]',
+  `name = "${meta.name}"`,
+  `version = "${latest.version}"`,
+  `distribution = "${latest.distribution}"`,
+  ...(latest.sha256 ? [`sha256 = "${latest.sha256}"`] : []),
+].join('\n');
+const tabs = [
+  ['overview', 'Overview'],
+  ['documentation', 'Documentation'],
+  ['versions', `Versions (${versions.length})`],
+  ['dependencies', `Dependencies (${deps.length})`],
+  ['install', 'Install'],
+];
+---
+<Base title={`${meta.title} — Tork Store`}
+  description={meta.description}>
+  <p class="crumb"><a href={`${base}/`}>← Browse</a> / {meta.category} / {meta.name}</p>
+  <section class="pkg-hero">
+    <span class={`avatar big kind-${meta.kind}`} aria-hidden="true">
+      {meta.title.trim().charAt(0).toUpperCase()}
+    </span>
+    <div class="pkg-hero-main">
+      <h1>{meta.title}
+        <span class={`badge kind-${meta.kind}`}>{meta.kind}</span>
+      </h1>
+      <p class="pkg-name">{meta.name} · v{latest.version} · by {meta.author}</p>
+      <p class="pkg-desc">{meta.description}</p>
+      <div class="tags">{meta.tags.map((t) => <span>{t}</span>)}</div>
+    </div>
+    <aside class="pkg-side">
+      <dl>
+        <div><dt>Version</dt><dd>{latest.version} ({latest.distribution})</dd></div>
+        <div><dt>Licence</dt><dd>{meta.licence}</dd></div>
+        <div><dt>Engine</dt><dd>{pkg.compatibility.engine}</dd></div>
+        <div><dt>Category</dt><dd>{meta.category}</dd></div>
+        <div><dt>Source ref</dt><dd>{pkg.source.ref}</dd></div>
+      </dl>
+      {pkg.policy?.never_default && (
+        <p class="warn">Restricted component — explicit opt-in only, never a default.</p>
+      )}
+      <div class="card-links">
+        <a href="#install">Install</a>
+        <a href={pkg.source.repository}>Source</a>
+        {meta.homepage && <a href={meta.homepage}>Homepage</a>}
+      </div>
+    </aside>
+  </section>
+
+  <div class="pkg-tabs" role="tablist" aria-label="Package sections">
+    {tabs.map(([id, label], i) => (
+      <a href={`#${id}`} role="tab" data-tab={id}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        class={i === 0 ? 'active' : ''}>{label}</a>
+    ))}
+  </div>
+
+  <section id="overview" class="pkg-section" data-panel="overview">
+    <h2>Overview</h2>
+    <p>{meta.overview ?? meta.description}</p>
+    <h3>Platforms</h3>
+    <div class="tags platforms">
+      {pkg.compatibility.platforms.map((p) => <span>{p}</span>)}
+    </div>
+    <p class="muted">Published from the author's own repository and
+    listed in the public, forkable Tork Store index. The store hosts
+    no packages and no server; installs are verified against the
+    index checksum pin.</p>
+  </section>
+
+  <section id="documentation" class="pkg-section" data-panel="documentation">
+    <h2>Documentation</h2>
+    {meta.documentation
+      ? <p>Official documentation: <a href={meta.documentation}>{meta.documentation}</a></p>
+      : <p class="muted">The publisher has not listed a documentation
+        URL in the index entry yet.</p>}
+    <ul>
+      <li>Source repository: <a href={pkg.source.repository}>{pkg.source.repository}</a>
+        (ref <code>{pkg.source.ref}</code>)</li>
+      {meta.homepage && <li>Homepage: <a href={meta.homepage}>{meta.homepage}</a></li>}
+      <li>Index entry: <a href={`https://github.com/AeonCoreX-Lab/tork-store/blob/main/index/packages/${meta.name}.toml`}>index/packages/{meta.name}.toml</a></li>
+    </ul>
+  </section>
+
+  <section id="versions" class="pkg-section" data-panel="versions">
+    <h2>Versions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Version</th><th>Distribution</th><th>Released</th>
+          <th>Size</th><th>Notes</th><th>Artifact</th>
+        </tr></thead>
+        <tbody>
+          {versions.map((v) => (
+            <tr>
+              <td><strong>{v.version}</strong></td>
+              <td>{v.distribution}</td>
+              <td>{v.released ?? '—'}</td>
+              <td>{v.size_bytes ? fmtSize(v.size_bytes) : '—'}</td>
+              <td>{v.notes ?? '—'}
+                {v.sha256 && <div class="sha">SHA-256 <code>{v.sha256}</code></div>}
+              </td>
+              <td>{v.artifact_url
+                ? <a href={v.artifact_url}>Download</a> : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dependencies" class="pkg-section" data-panel="dependencies">
+    <h2>Dependencies</h2>
+    {deps.length === 0
+      ? <p class="muted">No dependencies. This package installs on its own.</p>
+      : <ul class="dep-list">
+          {deps.map(([name, req]) => (
+            <li>
+              {byName[name]
+                ? <a href={`${base}/packages/${name}/`}>{byName[name].package.title}</a>
+                : <span>{name}</span>}
+              <code>{name} {req}</code>
+            </li>
+          ))}
+        </ul>}
+    <p class="muted">Dependencies are resolved by the Module Hub and
+    pinned in <code>tork.lock</code>; restricted, never-default
+    components are never pulled in implicitly.</p>
+  </section>
+
+  <section id="install" class="pkg-section" data-panel="install">
+    <h2>Install</h2>
+    <ol>
+      <li>Open your project in the TorkEngine editor and open the
+      <strong>Tork Hub</strong> dock (next to the Godot Asset Library).</li>
+      <li>Find <strong>{meta.title}</strong> and enable it. {installNote}</li>
+      <li>The resolver records the exact version in
+      <code>tork.lock</code>; exports ship only enabled modules.</li>
+    </ol>
+    <pre><code>{lockSnippet}</code></pre>
+    <p class="muted">No store account and no store server: the editor
+    reads the public index, and the package comes from the
+    publisher's own hosting.</p>
+  </section>
+
+  <script>
+    const tabs = [...document.querySelectorAll('[data-tab]')];
+    const panels = [...document.querySelectorAll('[data-panel]')];
+    const show = (id) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === id;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panels.forEach((p) =>
+        p.classList.toggle('hidden', p.dataset.panel !== id));
+    };
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      if (panels.some((p) => p.dataset.panel === id)) show(id);
+    };
+    tabs.forEach((t) => t.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', `#${t.dataset.tab}`);
+      show(t.dataset.tab);
+    }));
+    window.addEventListener('hashchange', fromHash);
+    if (location.hash) fromHash(); else show('overview');
+  </script>
+</Base>
