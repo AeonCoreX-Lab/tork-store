@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "store": "Tork Store",
+  "packages": [
+    {
+      "package": {
+        "name": "tork_daslang",
+        "title": "daslang Scripting",
+        "kind": "module",
+        "description": "daslang scripting, default enabled with GDScript alongside; neither replaces the other.",
+        "author": "AeonCoreX",
+        "licence": "BSD-3-Clause",
+        "category": "scripting",
+        "tags": [
+          "scripting",
+          "daslang"
+        ],
+        "homepage": "https://aeoncorex-lab.github.io/torkengine-website/"
+      },
+      "source": {
+        "repository": "https://github.com/AeonCoreX-Lab/TorkEngine",
+        "ref": "main"
+      },
+      "compatibility": {
+        "engine": "0.1.x",
+        "platforms": [
+          "linux-x86_64",
+          "linux-arm64",
+          "windows-x86_64",
+          "windows-arm64",
+          "macos-arm64",
+          "android-arm64",
+          "googlebook-x86_64",
+          "googlebook-arm64"
+        ]
+      },
+      "policy": {
+        "never_default": false
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "distribution": "source",
+          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue."
+        }
+      ]
+    },
+    {
+      "package": {
+        "name": "tork_physics",
+        "title": "Tork Physics",
+        "kind": "module",
+        "description": "Physics core with Jolt as the default backend; other backends are opt-in.",
+        "author": "AeonCoreX",
+        "licence": "MIT",
+        "category": "physics",
+        "tags": [
+          "physics",
+          "jolt",
+          "rigid-body"
+        ],
+        "homepage": "https://aeoncorex-lab.github.io/torkengine-website/"
+      },
+      "source": {
+        "repository": "https://github.com/AeonCoreX-Lab/TorkEngine",
+        "ref": "main"
+      },
+      "compatibility": {
+        "engine": "0.1.x",
+        "platforms": [
+          "linux-x86_64",
+          "linux-arm64",
+          "windows-x86_64",
+          "windows-arm64",
+          "macos-arm64",
+          "android-arm64",
+          "googlebook-x86_64",
+          "googlebook-arm64"
+        ]
+      },
+      "policy": {
+        "never_default": false
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "distribution": "builtin",
+          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue."
+        }
+      ]
+    },
+    {
+      "package": {
+        "name": "tork_vehicle",
+        "title": "Tork Vehicle",
+        "kind": "module",
+        "description": "Vehicle and tire physics Gem: Pacejka-style tires, suspension load transfer, drivetrain and assists.",
+        "author": "AeonCoreX",
+        "licence": "MIT",
+        "category": "physics",
+        "tags": [
+          "vehicle",
+          "racing",
+          "tire"
+        ],
+        "homepage": "https://aeoncorex-lab.github.io/torkengine-website/"
+      },
+      "source": {
+        "repository": "https://github.com/AeonCoreX-Lab/TorkEngine",
+        "ref": "main"
+      },
+      "compatibility": {
+        "engine": "0.1.x",
+        "platforms": [
+          "linux-x86_64",
+          "linux-arm64",
+          "windows-x86_64",
+          "windows-arm64",
+          "macos-arm64",
+          "android-arm64",
+          "googlebook-x86_64",
+          "googlebook-arm64"
+        ]
+      },
+      "policy": {
+        "never_default": false
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "distribution": "source",
+          "notes": "Official entry; ships with the engine, listed here so the store and the editor Hub show one catalogue."
+        }
+      ]
+    }
+  ]
+}
