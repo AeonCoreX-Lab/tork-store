@@ -41,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tork_signing as ts  # noqa: E402
+import sparse_index as si  # noqa: E402
 import validate_index as vi  # noqa: E402
 
 DEFAULT_KEY = "~/.config/tork/signing.key"
@@ -363,13 +364,21 @@ def cmd_pr(args):
     dest = packages / entry.name
     action = "update" if dest.exists() else "add"
     shutil.copyfile(entry, dest)
-    _, index_errors = vi.load_index(packages)
+    entries, index_errors = vi.load_index(packages)
     if index_errors:
         for error in index_errors:
             print("ERROR:", error)
         print("whole-index validation FAILED after copy; entry left "
               f"at {dest} for inspection")
         return 1
+    # Regenerate the checked-in generated files so the PR is
+    # self-contained and CI freshness checks pass: the full
+    # index.json plus the crates.io-style sparse/ tree.
+    publishers, _ = vi.load_publishers(
+        checkout / "index" / "publishers")
+    vi.emit_json(entries, checkout / "index.json", publishers)
+    si.write_sparse(entries, publishers, checkout / "sparse")
+    added += ["index.json", "sparse"]
     name = entry.stem
     branch = args.branch or f"publish-{name}"
     print(f"{action} {dest} — whole index validates OK")
