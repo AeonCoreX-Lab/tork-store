@@ -18,7 +18,8 @@ Both are verified cryptographically; unsigned or badly signed
 entries are validation errors and cannot merge.
 
 Usage:
-  validate_index.py [--emit-json PATH] [INDEX_DIR]
+  validate_index.py [--emit-json PATH] [--emit-sparse DIR]
+                    [--check-sparse DIR] [INDEX_DIR]
   INDEX_DIR defaults to index/packages; publisher records are read
   from the sibling index/publishers directory.
 """
@@ -29,6 +30,7 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sparse_index as si  # noqa: E402
 import tork_signing as ts  # noqa: E402
 
 KINDS = {"plugin", "asset", "module", "template"}
@@ -346,6 +348,10 @@ def emit_json(entries, out_path, publishers=None):
     payload = {
         "schema": 2,
         "store": "Tork Store",
+        # Additive in schema 2: sparse tree location relative to
+        # this file, for single-package fetches. Older readers
+        # ignore the unknown field.
+        "sparse_index": "sparse/",
         "publishers": sorted(
             (publishers or {}).values(), key=lambda p: p["id"]),
         "packages": sorted(
@@ -357,26 +363,39 @@ def emit_json(entries, out_path, publishers=None):
 
 
 def main(argv):
-    emit = None
+    emit = emit_sparse = check_sparse = None
     args = list(argv)
-    if "--emit-json" in args:
-        i = args.index("--emit-json")
-        emit = args[i + 1]
-        del args[i:i + 2]
+    for flag in ("--emit-json", "--emit-sparse", "--check-sparse"):
+        if flag in args:
+            i = args.index(flag)
+            value = args[i + 1]
+            del args[i:i + 2]
+            if flag == "--emit-json":
+                emit = value
+            elif flag == "--emit-sparse":
+                emit_sparse = value
+            else:
+                check_sparse = value
     index_dir = args[0] if args else "index/packages"
     entries, errors = load_index(index_dir)
+    publishers, _ = load_publishers(
+        Path(index_dir).parent / "publishers")
+    if check_sparse and not errors:
+        errors = si.check_sparse(entries, publishers, check_sparse)
     if errors:
         for error in errors:
             print("ERROR:", error)
         print(f"index validation FAILED ({len(errors)} error(s))")
         return 1
-    publishers, _ = load_publishers(
-        Path(index_dir).parent / "publishers")
     print(f"index OK: {len(entries)} package(s), "
           f"{len(publishers)} verified publisher(s)")
     if emit:
         emit_json(entries, emit, publishers)
         print("wrote", emit)
+    if emit_sparse:
+        written = si.write_sparse(entries, publishers, emit_sparse)
+        print(f"wrote {len(written)} sparse file(s) under "
+              f"{emit_sparse}")
     return 0
 
 
