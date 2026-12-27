@@ -16,7 +16,10 @@ Publisher repo (any git host)      artifacts on publisher hosting
         v                                    v
 Tork Store index (this repo)  -->  index.json (generated, checked in)
         |                                    |
-        +--> Website (Astro + React, static, GitHub Pages)
+        +--> Website (Astro + React, static, GitHub Pages;
+        |    dedicated /packages/<name>/ page per package:
+        |    overview, documentation, versions, dependencies,
+        |    install — generated from the index entry)
         +--> Editor Tork Hub dock (browse next to Godot Asset Library)
         +--> Module Hub resolver -> tork.lock -> verified download
              -> content-addressed offline cache -> export (enabled only)
