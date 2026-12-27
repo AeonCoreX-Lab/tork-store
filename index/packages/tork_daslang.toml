@@ -8,6 +8,8 @@ licence = "BSD-3-Clause"
 category = "scripting"
 tags = ["scripting", "daslang"]
 homepage = "https://aeoncorex-lab.github.io/torkengine-website/"
+overview = "daslang (daScript) scripting for TorkEngine, default enabled with GDScript alongside it; neither language replaces the other. The native SDK is source-built and linked in CI; AOT/JIT are not linked and fail with an explicit error."
+documentation = "https://aeoncorex-lab.github.io/torkengine-website/"
 
 [source]
 repository = "https://github.com/AeonCoreX-Lab/TorkEngine"
