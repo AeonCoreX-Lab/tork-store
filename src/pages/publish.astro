@@ -8,6 +8,11 @@ import Base from '../layouts/Base.astro';
     <p>Your package stays in your own repository, on any git host.
     The store index only points at it.</p>
     <ol>
+      <li>Register your publisher identity (one-time, mandatory):
+      <code>tork_publish.py keygen</code>, then
+      <code>tork_publish.py publisher --id your_id ...</code> — an
+      Ed25519 key plus a self-signed identity record a maintainer
+      verifies against your public identity page.</li>
       <li>Host the package publicly and tag a release. Prebuilt
       artifacts go on your own release hosting.</li>
       <li>Fork <a href="https://github.com/AeonCoreX-Lab/tork-store">the index repository</a>
@@ -22,9 +27,12 @@ import Base from '../layouts/Base.astro';
     (<code>tools/tork_publish.py</code> in the index repository,
     Python 3.11+, no account or token needed):</p>
     <ol>
+      <li><code>keygen</code> / <code>publisher</code> — one-time
+      signing key and publisher identity record.</li>
       <li><code>init</code> — create the entry manifest from flags
-      or prompts; for prebuilt releases the SHA-256 pin is
-      computed from the artifact file, never typed.</li>
+      or prompts and sign the version with your key; for prebuilt
+      releases the SHA-256 pin is computed from the artifact file,
+      never typed.</li>
       <li><code>checksum</code> — print an artifact's SHA-256 and size.</li>
       <li><code>validate</code> — run the same validator CI runs,
       including the anti-typosquatting check against the index.</li>
@@ -37,6 +45,9 @@ import Base from '../layouts/Base.astro';
     merge.</p>
     <h2>Rules</h2>
     <ul>
+      <li>Publisher identity registration and Ed25519 signing are
+      mandatory — unsigned versions cannot merge. The validator
+      verifies every signature cryptographically.</li>
       <li>The package licence is mandatory and must be stated truthfully.</li>
       <li>Prebuilt versions carry an https artifact URL and a SHA-256 pin.</li>
       <li>Restricted components set <code>never_default = true</code> and are never enabled implicitly.</li>
