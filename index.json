@@ -15,6 +15,8 @@
           "scripting",
           "daslang"
         ],
+        "logo": "https://aeoncorex-lab.github.io/tork-store/logo.png",
+        "author_url": "https://github.com/AeonCoreX-Lab",
         "homepage": "https://aeoncorex-lab.github.io/torkengine-website/",
         "overview": "daslang (daScript) scripting for TorkEngine, default enabled with GDScript alongside it; neither language replaces the other. The native SDK is source-built and linked in CI; AOT/JIT are not linked and fail with an explicit error.",
         "documentation": "https://aeoncorex-lab.github.io/torkengine-website/"
@@ -61,6 +63,8 @@
           "jolt",
           "rigid-body"
         ],
+        "logo": "https://aeoncorex-lab.github.io/tork-store/logo.png",
+        "author_url": "https://github.com/AeonCoreX-Lab",
         "homepage": "https://aeoncorex-lab.github.io/torkengine-website/",
         "overview": "Physics core for TorkEngine with Jolt as the default backend. Other backends (Rapier, Avian, Bullet, ReactPhysics3D, Newton, and source-built PhysX) are opt-in modules, never defaults, so a game ships only the physics it actually uses.",
         "documentation": "https://aeoncorex-lab.github.io/torkengine-website/"
@@ -107,6 +111,8 @@
           "racing",
           "tire"
         ],
+        "logo": "https://aeoncorex-lab.github.io/tork-store/logo.png",
+        "author_url": "https://github.com/AeonCoreX-Lab",
         "homepage": "https://aeoncorex-lab.github.io/torkengine-website/",
         "overview": "Vehicle and tire physics Gem: Pacejka-style tires with a multi-contact patch, suspension load transfer, drivetrain (gears, clutch, LSD, FWD/RWD/AWD, turbo), surface grip with tire temperature and wear, and simcade assists (ABS, TCS, stability, auto-countersteer) at a deterministic 120 Hz.",
         "documentation": "https://aeoncorex-lab.github.io/torkengine-website/"
