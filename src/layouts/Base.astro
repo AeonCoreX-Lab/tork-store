@@ -39,12 +39,54 @@ const isPublish = path.startsWith(`${base}/publish`);
       </div>
     </header>
     <main><slot /></main>
-    <footer>
-      <p>Decentralised by design: packages live in their publishers'
-      repositories; this site is a static view of the public index.
-      No store server, no account, no central hosting.</p>
-      <p>Built by AeonCoreX · Index and site MIT ·
-      <a href="https://github.com/AeonCoreX-Lab/TorkEngine">TorkEngine</a></p>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href={`${base}/`}>
+              <img src={`${base}/logo.png`} alt="" width="36" height="36" />
+              <span>Tork <em>Store</em></span>
+            </a>
+            <p class="footer-tagline">Capability, downloaded on demand.</p>
+            <p>Decentralised by design: packages live in their publishers'
+            repositories and this site is a static view of the public
+            index. No store server, no account, no central hosting —
+            fork the index and you run a mirror.</p>
+            <p class="footer-badges">
+              <span>0 store servers</span>
+              <span>SHA-256 verified</span>
+              <span>Manual review</span>
+            </p>
+          </div>
+          <nav class="footer-col" aria-label="Store">
+            <h2>Store</h2>
+            <a href={`${base}/`}>Browse packages</a>
+            <a href={`${base}/publish/`}>Publish a package</a>
+            <a href="https://github.com/AeonCoreX-Lab/tork-store">Index on GitHub</a>
+            <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publish-tool.md">Publish tool</a>
+          </nav>
+          <nav class="footer-col" aria-label="Engine">
+            <h2>Engine</h2>
+            <a href="https://aeoncorex-lab.github.io/torkengine-website/">TorkEngine website</a>
+            <a href="https://github.com/AeonCoreX-Lab/TorkEngine">TorkEngine on GitHub</a>
+            <a href="https://github.com/AeonCoreX-Lab/TorkEngine/blob/main/docs/module-hub.md">Module Hub</a>
+            <a href="https://github.com/AeonCoreX-Lab/TorkEngine/blob/main/docs/asset-store.md">Asset store design</a>
+          </nav>
+          <nav class="footer-col" aria-label="Project">
+            <h2>Project</h2>
+            <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/CONTRIBUTING.md">Contributing</a>
+            <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/design.md">Store design</a>
+            <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/LICENSE">MIT licence</a>
+            <a href="https://github.com/AeonCoreX-Lab">AeonCoreX on GitHub</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2026 AeonCoreX · Index and site MIT</p>
+          <p>Free and open packages only — integrity by SHA-256 pin
+          and maintainer review; no paid listings, no publisher
+          signatures yet.</p>
+        </div>
+      </div>
     </footer>
     <script>
       const header = document.getElementById('site-header');
