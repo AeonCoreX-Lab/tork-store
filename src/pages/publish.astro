@@ -55,8 +55,8 @@ import Base from '../layouts/Base.astro';
     </ul>
     <h2>Guides</h2>
     <ul>
-      <li><a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publisher-identity.md">Publisher identity</a> — registration, trust levels, key rotation and what verification means.</li>
-      <li><a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/mirroring.md">Hosting a mirror</a> — centralised hosting, Tor and IPFS options so anyone can keep the registry reachable.</li>
+      <li><a href={`${import.meta.env.BASE_URL}/docs/publisher-identity/`}>Publisher identity</a> — registration, trust levels, key rotation and what verification means.</li>
+      <li><a href={`${import.meta.env.BASE_URL}/docs/mirroring/`}>Hosting a mirror</a> — centralised hosting, Tor and IPFS options so anyone can keep the registry reachable.</li>
     </ul>
   </section>
 </Base>
