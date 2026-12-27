@@ -32,13 +32,17 @@ There is no store server and no central package hosting.
   record a maintainer checks, and every version is signed by that
   key. The validator verifies signatures cryptographically;
   unsigned versions cannot merge. See
+  [`docs/publisher-identity.md`](docs/publisher-identity.md) and
   [`docs/signing.md`](docs/signing.md).
 - The editor's **Tork Hub** dock reads this index next to the
   Godot Asset Library, so Tork packages and Godot assets are both
   one click away. Godot plugins keep working through the upstream
   asset library; Tork modules resolve through the Hub.
-- Anyone can mirror or fork the index; the editor index URL is a
-  project setting (`tork/store_index_url`).
+- Anyone can mirror or fork the index — centralised static
+  hosting, a Tor onion service, or IPFS — and the editor index
+  URL is a project setting (`tork/store_index_url`). See
+  [`docs/mirroring.md`](docs/mirroring.md) to host a mirror and
+  support the registry.
 - Every package gets a dedicated page on the website
   (`/packages/<name>/`) with overview, documentation links,
   version history, dependencies and install instructions, all
