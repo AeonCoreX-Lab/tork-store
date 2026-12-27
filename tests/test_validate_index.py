@@ -67,6 +67,27 @@ class ValidateIndex(unittest.TestCase):
                          "demo-pack.toml": other})
         self.assertTrue(any("confusable" in e for e in errors))
 
+    def test_overview_documentation_dependencies_pass(self):
+        good = GOOD.replace(
+            'tags = ["demo"]',
+            'tags = ["demo"]\noverview = "Longer overview."\n'
+            'documentation = "https://example.com/docs"')
+        good += '\n[dependencies]\ndemo_pack = ">=1.0.0"\n'
+        _, errors = run({"demo_pack.toml": good})
+        self.assertTrue(any("itself" in e for e in errors))
+
+    def test_unlisted_dependency_fails(self):
+        bad = GOOD + '\n[dependencies]\nmissing_pack = ">=1.0.0"\n'
+        _, errors = run({"demo_pack.toml": bad})
+        self.assertTrue(any("not in" in e for e in errors))
+
+    def test_bad_documentation_url_fails(self):
+        bad = GOOD.replace('tags = ["demo"]',
+                           'tags = ["demo"]\n'
+                           'documentation = "http://example.com"')
+        _, errors = run({"demo_pack.toml": bad})
+        self.assertTrue(any("documentation" in e for e in errors))
+
     def test_bad_platform_fails(self):
         bad = GOOD.replace('"linux-x86_64"', '"amiga"')
         _, errors = run({"demo_pack.toml": bad})
