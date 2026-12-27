@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import StoreExplorer from '../components/StoreExplorer.tsx';
+import index from '../../index.json';
+---
+<Base title="Tork Store — plugins, assets and modules for TorkEngine"
+  description="The decentralised plugin and asset store for TorkEngine. Packages live in their publishers' repositories; the index is public and forkable.">
+  <section class="hero">
+    <h1>Capability, <span>downloaded on demand.</span></h1>
+    <p>Plugins, assets and modules for TorkEngine — published from
+    their authors' own repositories, verified by checksum, installed
+    through the Module Hub. Only what your game uses, nothing else.</p>
+    <div class="hero-stats">
+      <div><strong>{index.packages.length}</strong><span>indexed packages</span></div>
+      <div><strong>0</strong><span>store servers</span></div>
+      <div><strong>PR</strong><span>publishing, maintainer-approved</span></div>
+    </div>
+  </section>
+  <StoreExplorer client:load packages={index.packages} />
+  <section class="how">
+    <h2>How the store works</h2>
+    <ol>
+      <li><strong>Publishers host their own packages</strong> on any git host.</li>
+      <li><strong>The index is one public repository</strong> — one TOML entry per package, validated automatically on every pull request, merged only by a maintainer.</li>
+      <li><strong>The editor browses this index</strong> in the Tork Hub dock, next to the Godot Asset Library.</li>
+      <li><strong>Installs are checksum-verified</strong> against the index pin and cached offline by the Module Hub; exports ship only enabled modules.</li>
+    </ol>
+  </section>
+</Base>
