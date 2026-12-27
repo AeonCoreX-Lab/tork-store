@@ -65,6 +65,11 @@ def render_entry(fields):
     ]
     if fields.get("homepage"):
         lines.append(f"homepage = {_toml_str(fields['homepage'])}")
+    if fields.get("overview"):
+        lines.append(f"overview = {_toml_str(fields['overview'])}")
+    if fields.get("documentation"):
+        lines.append(
+            f"documentation = {_toml_str(fields['documentation'])}")
     lines += [
         "",
         "[source]",
@@ -75,6 +80,13 @@ def render_entry(fields):
         f"engine = {_toml_str(fields['engine'])}",
         f"platforms = {_toml_list(fields['platforms'])}",
         "",
+    ]
+    if fields.get("dependencies"):
+        lines.append("[dependencies]")
+        for dep, req in fields["dependencies"]:
+            lines.append(f"{dep} = {_toml_str(req)}")
+        lines.append("")
+    lines += [
         "[policy]",
         f"never_default = {str(fields['never_default']).lower()}",
         "",
@@ -121,6 +133,11 @@ def cmd_init(args):
         "tags": [t.strip() for t in (args.tags or "").split(",")
                  if t.strip()],
         "homepage": args.homepage or "",
+        "overview": getattr(args, "overview", "") or "",
+        "documentation": getattr(args, "documentation", "") or "",
+        "dependencies": [tuple(d.split("=", 1)) if "=" in d
+                         else (d, ">=0.0.0")
+                         for d in (getattr(args, "dependency", None) or [])],
         "repository": _prompt("--repository (https git URL, any host)",
                               args.repository),
         "ref": _prompt("--ref (tag or commit)", args.ref),
@@ -259,6 +276,14 @@ def main(argv=None):
     p.add_argument("--licence"); p.add_argument("--category")
     p.add_argument("--tags", help="comma-separated slugs")
     p.add_argument("--homepage")
+    p.add_argument("--overview",
+                   help="long overview for the package page "
+                        "(max 2000 chars)")
+    p.add_argument("--documentation",
+                   help="https documentation URL for the package page")
+    p.add_argument("--dependency", action="append",
+                   help="name=requirement, repeatable; the dependency "
+                        "must itself be listed in the index")
     p.add_argument("--repository"); p.add_argument("--ref")
     p.add_argument("--engine", default="0.1.x")
     p.add_argument("--platforms",
