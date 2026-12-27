@@ -206,3 +206,44 @@ def keygen(private_key_path, force=False):
     public = public_key_of(path)
     Path(str(path) + ".pub").write_text(public + "\n", encoding="utf-8")
     return public
+
+
+# --- Post-quantum hybrid leg (ML-DSA-65, FIPS 204) ---
+# Additive: a publisher may register `mldsa_public_key` and a
+# version may carry `mldsa_signature` over the same canonical
+# payload. When present both MUST verify; when no ML-DSA
+# implementation is available verification returns None so the
+# validator fails loud. Classical-only entries stay valid during
+# the transition; mandatory Ed25519 is unchanged.
+MLDSA65_PK_BYTES = 1952
+MLDSA65_SIG_BYTES = 3309
+
+
+def mldsa_hex(value, nbytes, prefix):
+    """True if value is '<prefix>' + lowercase hex of nbytes."""
+    if not isinstance(value, str) or not value.startswith(prefix):
+        return False
+    hexpart = value[len(prefix):]
+    if len(hexpart) != nbytes * 2:
+        return False
+    try:
+        bytes.fromhex(hexpart)
+    except ValueError:
+        return False
+    return hexpart == hexpart.lower()
+
+
+def verify_mldsa(payload, signature, public_key):
+    """Verify ML-DSA-65; True/False, or None if unavailable."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric import mldsa
+    except Exception:
+        return None
+    try:
+        pk = bytes.fromhex(public_key.split(":", 1)[1])
+        sig = bytes.fromhex(signature.split(":", 1)[1])
+        key = mldsa.MLDSA65PublicKey.from_public_bytes(pk)
+        key.verify(sig, payload)
+        return True
+    except Exception:
+        return False
