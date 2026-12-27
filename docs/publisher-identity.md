@@ -12,8 +12,8 @@ This page explains who a publisher is, how identity registration
 and verification work, what the trust levels mean, and what to do
 when a key is rotated, lost or compromised. The cryptographic
 details (canonical payloads, validator behaviour) live in
-[`signing.md`](signing.md); the day-to-day commands live in
-[`publish-tool.md`](publish-tool.md).
+[`signing.md`](https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/signing.md); the day-to-day commands live in
+[`publish-tool.md`](https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publish-tool.md).
 
 ## Who is a publisher?
 
@@ -80,8 +80,8 @@ python3 tools/tork_publish.py pr \
 ```
 
 The exact flags are documented in
-[`publish-tool.md`](publish-tool.md) and the record format in
-[`publisher-template.toml`](publisher-template.toml).
+[`publish-tool.md`](https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publish-tool.md) and the record format in
+[`publisher-template.toml`](https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publisher-template.toml).
 
 ## How verification works
 
