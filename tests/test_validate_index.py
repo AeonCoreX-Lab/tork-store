@@ -179,3 +179,17 @@ class ValidateIndex(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MldsaLegTest(unittest.TestCase):
+    def test_mldsa_hex_form(self):
+        import sys
+        sys.path.insert(0, "tools")
+        import tork_signing as ts
+        good = "mldsa65:" + "ab" * ts.MLDSA65_SIG_BYTES
+        self.assertTrue(ts.mldsa_hex(good, ts.MLDSA65_SIG_BYTES,
+                                     "mldsa65:"))
+        self.assertFalse(ts.mldsa_hex("mldsa65:abcd",
+                                      ts.MLDSA65_SIG_BYTES, "mldsa65:"))
+        self.assertFalse(ts.mldsa_hex(good.upper().replace(
+            "MLDSA65:", "mldsa65:"), ts.MLDSA65_SIG_BYTES, "mldsa65:"))
