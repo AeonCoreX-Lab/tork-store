@@ -1,0 +1,21 @@
+name: validate-index
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate index entries
+        run: python3 tools/validate_index.py
+      - name: Index JSON is fresh
+        run: |
+          python3 tools/validate_index.py --emit-json /tmp/index.json
+          diff index.json /tmp/index.json
+      - name: Validator tests
+        run: python3 -m unittest discover -s tests -v
