@@ -30,8 +30,11 @@ See [`docs/publish-tool.md`](docs/publish-tool.md). Manually:
    `index/packages/<name>.toml` (copy
    [`docs/entry-template.toml`](docs/entry-template.toml)).
    The file name must match `package.name`.
-4. Validate locally:
-   `python3 tools/validate_index.py`
+4. Validate locally and regenerate the checked-in index files
+   (`index.json` + the crates.io-style `sparse/` tree; CI checks
+   both are fresh). The `pr` command above does this for you:
+   `python3 tools/validate_index.py --emit-json index.json
+   --emit-sparse sparse`
 5. Open a pull request. CI runs the same validator plus the test
    suite automatically, including cryptographic signature
    verification.
