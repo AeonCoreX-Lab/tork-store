@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Tork Store documentation"
+  description="Guides for Tork Store publishers and mirror hosts: publisher identity, mandatory signing, and hosting a registry mirror.">
+  <section class="prose">
+    <h1>Documentation</h1>
+    <p>Guides for publishing to the Tork Store and for keeping
+    the decentralised registry reachable.</p>
+    <ul>
+      <li><a href={`${base}/docs/publisher-identity/`}>Publisher identity</a>
+      — registration, mandatory Ed25519 signing, trust levels,
+      key rotation, loss and compromise, and what verification
+      does and does not mean.</li>
+      <li><a href={`${base}/docs/mirroring/`}>Hosting a mirror</a>
+      — centralised static hosting versus the Tor network versus
+      Web3/IPFS, keeping a mirror in sync, and pointing the
+      editor at it.</li>
+      <li><a href={`${base}/publish/`}>Publish a package</a>
+      — the publish flow and the <code>tork publish</code> tool.</li>
+    </ul>
+    <p>More technical references live in the
+    <a href="https://github.com/AeonCoreX-Lab/tork-store/tree/main/docs">index repository docs</a>:
+    signing payloads, the publish tool reference, the entry
+    template and the store design.</p>
+  </section>
+</Base>
