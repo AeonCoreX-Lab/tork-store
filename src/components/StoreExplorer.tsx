@@ -4,7 +4,8 @@ import { create, insertMultiple, search } from '@orama/orama';
 type Pkg = {
   package: { name: string; title: string; kind: string;
     description: string; author: string; licence: string;
-    category: string; tags: string[]; homepage?: string };
+    category: string; tags: string[]; homepage?: string;
+    logo?: string; author_url?: string };
   source: { repository: string; ref: string };
   compatibility: { engine: string; platforms: string[] };
   policy?: { never_default?: boolean };
@@ -99,9 +100,12 @@ export default function StoreExplorer({ packages, base = '' }: { packages: Pkg[]
               key={p.package.name}
               style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
               <div className="card-head">
-                <span className="avatar" aria-hidden="true">
-                  {p.package.title.trim().charAt(0).toUpperCase()}
-                </span>
+                {p.package.logo
+                  ? <img className="avatar logo" src={p.package.logo}
+                      alt="" loading="lazy" />
+                  : <span className="avatar" aria-hidden="true">
+                      {p.package.title.trim().charAt(0).toUpperCase()}
+                    </span>}
                 <div className="card-title">
                   <h3><a href={`${base}/packages/${p.package.name}/`}>{p.package.title}</a></h3>
                   <span className="pkg-name">{p.package.name}</span>
@@ -113,7 +117,9 @@ export default function StoreExplorer({ packages, base = '' }: { packages: Pkg[]
                 <div><dt>Version</dt><dd>{latest.version} ({latest.distribution})</dd></div>
                 <div><dt>Licence</dt><dd>{p.package.licence}</dd></div>
                 <div><dt>Engine</dt><dd>{p.compatibility.engine}</dd></div>
-                <div><dt>Author</dt><dd>{p.package.author}</dd></div>
+                <div><dt>Author</dt><dd>{p.package.author_url
+                  ? <a href={p.package.author_url}>{p.package.author}</a>
+                  : p.package.author}</dd></div>
               </dl>
               {p.policy?.never_default && (
                 <p className="warn">Restricted component — explicit opt-in only, never a default.</p>
