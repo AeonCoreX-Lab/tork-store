@@ -9,30 +9,44 @@ The dedicated developer tool does the mechanical parts —
 manifest creation, checksum pin, validation, PR preparation:
 
 ```bash
-python3 tools/tork_publish.py init --name my_plugin ...   # entry
+python3 tools/tork_publish.py keygen                       # one-time
+python3 tools/tork_publish.py publisher --id my_id ...    # identity record
+python3 tools/tork_publish.py init --name my_plugin --publisher my_id ...
 python3 tools/tork_publish.py validate my_plugin.toml --index index/packages
-python3 tools/tork_publish.py pr my_plugin.toml --index-checkout ../tork-store
+python3 tools/tork_publish.py pr my_plugin.toml --index-checkout ../tork-store \
+    --publisher-file my_id.toml
 ```
 
 See [`docs/publish-tool.md`](docs/publish-tool.md). Manually:
 
-1. Host the package in a public git repository. Tag releases;
+1. Register your publisher identity (mandatory, one-time):
+   `keygen`, then `publisher` — see
+   [`docs/signing.md`](docs/signing.md). Your first PR adds
+   `index/publishers/<your-id>.toml`; a maintainer verifies your
+   identity URL.
+2. Host the package in a public git repository. Tag releases;
    prebuilt artifacts go on your own release hosting.
-2. Fork this repository and add one file:
+3. Fork this repository and add one file:
    `index/packages/<name>.toml` (copy
    [`docs/entry-template.toml`](docs/entry-template.toml)).
    The file name must match `package.name`.
-3. Validate locally:
+4. Validate locally:
    `python3 tools/validate_index.py`
-4. Open a pull request. CI runs the same validator plus the test
-   suite automatically.
-5. A maintainer reviews the entry — licence, source repository,
-   checksum pins, name conflicts — and merges manually.
+5. Open a pull request. CI runs the same validator plus the test
+   suite automatically, including cryptographic signature
+   verification.
+6. A maintainer reviews the entry — publisher identity, licence,
+   source repository, checksum pins, name conflicts — and merges
+   manually.
    There is no auto-merge, and a green check alone does not
    publish anything.
 
 ## Rules enforced by the validator
 
+- Publisher identity registration and Ed25519 signing are
+  mandatory: `package.publisher` must be a registered publisher
+  and every version's `signature` must verify against their key.
+  Unsigned versions cannot merge.
 - `licence` is mandatory; state the package's real licence.
 - `prebuilt` versions must carry an https `artifact_url` and a
   64-hex `sha256` pin of the exact artifact.
@@ -44,8 +58,8 @@ See [`docs/publish-tool.md`](docs/publish-tool.md). Manually:
 
 ## Updates
 
-A new version is a PR editing your entry's `[[versions]]` list.
-Never change a published version's checksum: publish a new
-version instead. Yanked versions are removed by PR with the
+A new version is a PR editing your entry's `[[versions]]` list,
+signed with your registered key. Never change a published
+version's checksum: publish a new version instead. Yanked versions are removed by PR with the
 reason stated; projects already pinning them in `tork.lock`
 keep working from their offline cache.
