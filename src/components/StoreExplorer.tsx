@@ -5,17 +5,28 @@ type Pkg = {
   package: { name: string; title: string; kind: string;
     description: string; author: string; licence: string;
     category: string; tags: string[]; homepage?: string;
-    logo?: string; author_url?: string };
+    logo?: string; author_url?: string; publisher: string };
   source: { repository: string; ref: string };
   compatibility: { engine: string; platforms: string[] };
   policy?: { never_default?: boolean };
   versions: { version: string; distribution: string;
-    artifact_url?: string; sha256?: string; notes?: string }[];
+    artifact_url?: string; sha256?: string; notes?: string;
+    signature: string }[];
+};
+
+type Publisher = { id: string; name: string; identity_url: string;
+  public_key: string; trust_level: string };
+
+const TRUST_LABEL: Record<string, string> = {
+  official: 'Official publisher',
+  verified: 'Verified publisher',
+  community: 'Community publisher',
 };
 
 const KINDS = ['all', 'plugin', 'asset', 'module', 'template'];
 
-export default function StoreExplorer({ packages, base = '' }: { packages: Pkg[]; base?: string }) {
+export default function StoreExplorer({ packages, publishers = [], base = '' }: { packages: Pkg[]; publishers?: Publisher[]; base?: string }) {
+  const publisherById = new Map(publishers.map((pub) => [pub.id, pub]));
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
   // Orama full-text index, built client-side from the same package list the
@@ -113,6 +124,14 @@ export default function StoreExplorer({ packages, base = '' }: { packages: Pkg[]
                 <span className={`badge kind-${p.package.kind}`}>{p.package.kind}</span>
               </div>
               <p>{p.package.description}</p>
+              {(() => { const pub = publisherById.get(p.package.publisher);
+                return pub ? (
+                <p className="signed-line">
+                  <span className={`badge signed trust-${pub.trust_level}`}
+                    title="Every version is Ed25519-signed by this publisher's registered key and verified by the index validator">
+                    ✓ Signed · {TRUST_LABEL[pub.trust_level] ?? pub.trust_level}
+                  </span>
+                </p>) : null; })()}
               <dl>
                 <div><dt>Version</dt><dd>{latest.version} ({latest.distribution})</dd></div>
                 <div><dt>Licence</dt><dd>{p.package.licence}</dd></div>
