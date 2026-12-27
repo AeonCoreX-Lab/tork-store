@@ -60,4 +60,8 @@ both side by side; neither replaces the other.
 The index is a git repository plus one JSON file. Forking it is a
 complete mirror; the editor reads `tork/store_index_url`, so a
 project or organisation can point at its own mirror without
-engine changes.
+engine changes. Centralised static hosting, Tor onion services
+and IPFS are all supported mirror transports — see
+[`mirroring.md`](mirroring.md). Publisher identity and trust
+levels are documented in
+[`publisher-identity.md`](publisher-identity.md).
