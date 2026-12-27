@@ -1,0 +1,50 @@
+# Tork Store design
+
+## Principle
+
+Capability without mandatory complexity. The engine base stays
+light; genre capability arrives as optional modules, plugins and
+assets. Distribution must not reintroduce a heavyweight centre:
+no store server, no mandatory account, no central artifact
+hosting.
+
+## Layers
+
+```text
+Publisher repo (any git host)      artifacts on publisher hosting
+        |                                    |
+        v                                    v
+Tork Store index (this repo)  -->  index.json (generated, checked in)
+        |                                    |
+        +--> Website (Astro + React, static, GitHub Pages)
+        +--> Editor Tork Hub dock (browse next to Godot Asset Library)
+        +--> Module Hub resolver -> tork.lock -> verified download
+             -> content-addressed offline cache -> export (enabled only)
+```
+
+## Trust model
+
+- Automated check on every PR: schema, licence presence,
+  checksum pins, platform/engine compatibility fields,
+  anti-typosquatting name rules (`tools/validate_index.py`).
+- Maintainer manual approval before merge; no auto-merge.
+- Install-time integrity: SHA-256 pin from the index, re-verified
+  on cache read by the Module Hub.
+- Not yet: publisher signatures, transparency log, paid
+  listings, download statistics. None are claimed.
+
+## Relationship to Godot's Asset Library
+
+TorkEngine keeps upstream compatibility, so Godot plugins and
+assets remain available through Godot's own library. The Tork
+Store covers what the upstream library cannot: Tork modules/Gems
+with Hub manifests, lockfiles and prebuilt backend packs, plus
+plugins and assets published for TorkEngine. The editor presents
+both side by side; neither replaces the other.
+
+## Mirroring
+
+The index is a git repository plus one JSON file. Forking it is a
+complete mirror; the editor reads `tork/store_index_url`, so a
+project or organisation can point at its own mirror without
+engine changes.
