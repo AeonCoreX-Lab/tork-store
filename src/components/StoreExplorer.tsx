@@ -26,9 +26,15 @@ export default function StoreExplorer({ packages }: { packages: Pkg[] }) {
   return (
     <section>
       <div className="toolbar">
-        <input type="search" placeholder="Search plugins, assets, modules…"
-          aria-label="Search the store" value={query}
-          onChange={(e) => setQuery(e.target.value)} />
+        <div className="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          <input type="search" placeholder="Search plugins, assets, modules…"
+            aria-label="Search the store" value={query}
+            onChange={(e) => setQuery(e.target.value)} />
+        </div>
         <div className="kind-tabs" role="tablist" aria-label="Package kind">
           {KINDS.map((k) => (
             <button key={k} role="tab" aria-selected={kind === k}
@@ -39,13 +45,21 @@ export default function StoreExplorer({ packages }: { packages: Pkg[] }) {
       </div>
       <p className="count">{shown.length} package{shown.length === 1 ? '' : 's'}</p>
       <div className="grid">
-        {shown.map((p) => {
+        {shown.map((p, i) => {
           const latest = p.versions[p.versions.length - 1];
           return (
-            <article className="card" key={p.package.name}>
+            <article className={`card kind-${p.package.kind}`}
+              key={p.package.name}
+              style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
               <div className="card-head">
-                <h3>{p.package.title}</h3>
-                <span className="badge">{p.package.kind}</span>
+                <span className="avatar" aria-hidden="true">
+                  {p.package.title.trim().charAt(0).toUpperCase()}
+                </span>
+                <div className="card-title">
+                  <h3>{p.package.title}</h3>
+                  <span className="pkg-name">{p.package.name}</span>
+                </div>
+                <span className={`badge kind-${p.package.kind}`}>{p.package.kind}</span>
               </div>
               <p>{p.package.description}</p>
               <dl>
