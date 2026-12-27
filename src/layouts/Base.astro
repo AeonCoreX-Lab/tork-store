@@ -1,0 +1,39 @@
+---
+import '@fontsource-variable/open-sans';
+import '@fontsource-variable/montserrat';
+import '../styles/global.css';
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}/logo.png`} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={`${base}/`}>
+        <img src={`${base}/logo.png`} alt="" width="36" height="36" />
+        <span>Tork Store</span>
+      </a>
+      <nav>
+        <a href={`${base}/`}>Browse</a>
+        <a href={`${base}/publish/`}>Publish</a>
+        <a href="https://aeoncorex-lab.github.io/torkengine-website/">TorkEngine</a>
+        <a class="cta" href="https://github.com/AeonCoreX-Lab/tork-store">Index on GitHub</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>Decentralised by design: packages live in their publishers'
+      repositories; this site is a static view of the public index.
+      No store server, no account, no central hosting.</p>
+      <p>Built by AeonCoreX · Index and site MIT ·
+      <a href="https://github.com/AeonCoreX-Lab/TorkEngine">TorkEngine</a></p>
+    </footer>
+  </body>
+</html>
