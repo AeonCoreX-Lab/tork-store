@@ -5,6 +5,17 @@ repository, on any git host; the index entry points at it.
 
 ## Steps
 
+The dedicated developer tool does the mechanical parts —
+manifest creation, checksum pin, validation, PR preparation:
+
+```bash
+python3 tools/tork_publish.py init --name my_plugin ...   # entry
+python3 tools/tork_publish.py validate my_plugin.toml --index index/packages
+python3 tools/tork_publish.py pr my_plugin.toml --index-checkout ../tork-store
+```
+
+See [`docs/publish-tool.md`](docs/publish-tool.md). Manually:
+
 1. Host the package in a public git repository. Tag releases;
    prebuilt artifacts go on your own release hosting.
 2. Fork this repository and add one file:
