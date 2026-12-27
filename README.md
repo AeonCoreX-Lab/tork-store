@@ -17,7 +17,9 @@ There is no store server and no central package hosting.
   in [`index/packages/`](index/packages/), one identity record per
   publisher in [`index/publishers/`](index/publishers/), plus the
   generated [`index.json`](index.json) the website and the editor
-  read.
+  read, plus a generated crates.io-style [`sparse/`](sparse/)
+  tree so the editor can fetch one package's metadata with a
+  single small request instead of the whole registry.
 - Every package lives in its publisher's own repository, on **any
   git host**. Prebuilt artifacts are served from the publisher's
   own release hosting and verified against the SHA-256 pin in the
