@@ -4,14 +4,15 @@ import StoreExplorer from '../components/StoreExplorer.tsx';
 import index from '../../index.json';
 ---
 <Base title="Tork Store — plugins, assets and modules for TorkEngine"
-  description="The decentralised plugin and asset store for TorkEngine. Packages live in their publishers' repositories; the index is public and forkable.">
+  description="The decentralised plugin and asset store for TorkEngine. Mandatory Ed25519 signing with a post-quantum ML-DSA-65 hybrid leg, a crates.io-style sparse index, no store server. Packages live in their publishers' repositories; the index is public and forkable.">
   <section class="hero">
     <span class="eyebrow">Decentralised · No store server</span>
     <h1>Capability, <span>downloaded on demand.</span></h1>
     <p>Plugins, assets and modules for TorkEngine — published from
-    their authors' own repositories, signed by verified publishers, verified by checksum,
-    installed
-    through the Module Hub. Only what your game uses, nothing else.</p>
+    their authors' own repositories, signed by verified publishers
+    (mandatory Ed25519, with an additive post-quantum ML-DSA-65 hybrid leg),
+    verified by checksum, fetched through a crates.io-style sparse index,
+    installed through the Module Hub. Only what your game uses, nothing else.</p>
     <div class="hero-stats">
       <div><strong>{index.packages.length}</strong><span>indexed packages</span></div>
       <div><strong>0</strong><span>store servers</span></div>
@@ -26,7 +27,8 @@ import index from '../../index.json';
       <li><strong>Publishers host their own packages</strong> on any git host.</li>
       <li><strong>The index is one public repository</strong> — one TOML entry per package, validated automatically on every pull request, merged only by a maintainer.</li>
       <li><strong>The editor browses this index</strong> in the Tork Hub dock, next to the Godot Asset Library.</li>
-      <li><strong>Signing is mandatory</strong> — every publisher registers a verified identity and Ed25519 key, and every version is signed; the index validator checks signatures cryptographically before merge.</li>
+      <li><strong>Signing is mandatory</strong> — every publisher registers a verified identity and Ed25519 key, and every version is signed; the index validator checks signatures cryptographically before merge. A post-quantum <strong>ML-DSA-65 hybrid leg</strong> (FIPS 204) can be added beside Ed25519: when present it must verify, and the validator fails loud if it cannot check it.</li>
+      <li><strong>Sparse index</strong> — beside the full <code>index.json</code>, a generated crates.io-style <code>sparse/</code> tree serves one self-contained file per package, so the editor fetches a single package's metadata (entry + publisher identity, signature-verifiable) in one small request instead of the whole registry. Mirrors without a sparse tree fall back to the full index.</li>
       <li><strong>Installs are checksum-verified</strong> against the index pin and cached offline by the Module Hub; exports ship only enabled modules.</li>
     </ol>
   </section>
