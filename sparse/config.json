@@ -1,0 +1,8 @@
+{
+  "full_index": "index.json",
+  "layout": "crates-io-style",
+  "package_count": 3,
+  "package_path": "1/{name}.json for 1-char names, 2/{name}.json for 2-char, 3/{first}/{name}.json for 3-char, otherwise {first2}/{next2}/{name}.json",
+  "schema": 1,
+  "store": "Tork Store"
+}
