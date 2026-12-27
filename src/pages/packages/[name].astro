@@ -17,6 +17,13 @@ const latest = versions[0];
 const deps = Object.entries(pkg.dependencies ?? {});
 const byName = Object.fromEntries(
   index.packages.map((p) => [p.package.name, p]));
+const publisher = (index.publishers ?? []).find(
+  (pub) => pub.id === meta.publisher);
+const trustLabel = {
+  official: 'Official publisher',
+  verified: 'Verified publisher',
+  community: 'Community publisher',
+}[publisher?.trust_level] ?? publisher?.trust_level;
 const fmtSize = (n) => n >= 1048576
   ? `${(n / 1048576).toFixed(1)} MiB`
   : `${Math.max(1, Math.round(n / 1024))} KiB`;
@@ -57,6 +64,13 @@ const tabs = [
       <p class="pkg-name">{meta.name} · v{latest.version} · by {meta.author_url
         ? <a href={meta.author_url}>{meta.author}</a> : meta.author}</p>
       <p class="pkg-desc">{meta.description}</p>
+      {publisher && (
+        <p class="signed-line">
+          <span class={`badge signed trust-${publisher.trust_level}`}
+            title="Every version is Ed25519-signed by this publisher's registered key and verified by the index validator">
+            ✓ Signed · {trustLabel}
+          </span>
+        </p>)}
       <div class="tags">{meta.tags.map((t) => <span>{t}</span>)}</div>
     </div>
     <aside class="pkg-side">
@@ -66,6 +80,11 @@ const tabs = [
         <div><dt>Engine</dt><dd>{pkg.compatibility.engine}</dd></div>
         <div><dt>Category</dt><dd>{meta.category}</dd></div>
         <div><dt>Source ref</dt><dd>{pkg.source.ref}</dd></div>
+        {publisher && (
+          <div><dt>Publisher</dt><dd>
+            <a href={publisher.identity_url}>{publisher.name}</a>
+            {' '}({trustLabel.toLowerCase()})
+          </dd></div>)}
       </dl>
       {pkg.policy?.never_default && (
         <p class="warn">Restricted component — explicit opt-in only, never a default.</p>
@@ -95,7 +114,8 @@ const tabs = [
     </div>
     <p class="muted">Published from the author's own repository and
     listed in the public, forkable Tork Store index. The store hosts
-    no packages and no server; installs are verified against the
+    no packages and no server; every version is Ed25519-signed by
+    its verified publisher and installs are verified against the
     index checksum pin.</p>
   </section>
 
@@ -119,7 +139,7 @@ const tabs = [
       <table>
         <thead><tr>
           <th>Version</th><th>Distribution</th><th>Released</th>
-          <th>Size</th><th>Notes</th><th>Artifact</th>
+          <th>Size</th><th>Notes</th><th>Signature</th><th>Artifact</th>
         </tr></thead>
         <tbody>
           {versions.map((v) => (
@@ -131,6 +151,8 @@ const tabs = [
               <td>{v.notes ?? '—'}
                 {v.sha256 && <div class="sha">SHA-256 <code>{v.sha256}</code></div>}
               </td>
+              <td>{v.signature
+                ? <span class="badge signed">✓ Ed25519</span> : '—'}</td>
               <td>{v.artifact_url
                 ? <a href={v.artifact_url}>Download</a> : '—'}</td>
             </tr>
