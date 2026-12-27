@@ -22,7 +22,15 @@ A mirror is useful if it serves, over https (or an equivalent
 the editor can fetch):
 
 - `index.json` — the generated registry the Tork Hub dock
-  browses. This is the only file the editor needs.
+  browses. This is the only file the editor strictly needs.
+- `sparse/` — the generated crates.io-style sparse tree beside
+  `index.json` (`sparse/config.json`, then one small JSON file
+  per package at a path derived from its name, e.g.
+  `sparse/to/rk/tork_vehicle.json`). With it, the editor fetches
+  a single package's metadata instead of the whole registry.
+  Optional: clients fall back to `index.json` when a mirror has
+  no sparse tree, but serving it is free — the website build
+  already copies both into `dist/`.
 - Optionally the website (the Astro site in this repo builds to
   plain static files in `dist/`), so people can browse packages
   in a browser.
@@ -59,12 +67,14 @@ git clone https://github.com/<you>/tork-store.git
 cd tork-store
 npm ci
 npm run build          # static site in dist/
-python3 tools/validate_index.py --emit-json index.json
+python3 tools/validate_index.py --emit-json index.json \
+    --emit-sparse sparse
 ```
 
-Serve `dist/` and make sure `index.json` is reachable at a
-stable URL, for example
-`https://<you>.github.io/tork-store/index.json`.
+Serve `dist/` (the build copies `index.json` and `sparse/` into
+it) and make sure `index.json` is reachable at a stable URL, for
+example `https://<you>.github.io/tork-store/index.json`, with
+`sparse/` beside it.
 
 - **Pros:** fastest, simplest, free tiers exist, https and CDN
   included, the editor fetches it with no extra setup.
