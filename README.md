@@ -14,8 +14,10 @@ game actually uses.
 There is no store server and no central package hosting.
 
 - This repository is only an **index**: one TOML entry per package
-  in [`index/packages/`](index/packages/), plus the generated
-  [`index.json`](index.json) the website and the editor read.
+  in [`index/packages/`](index/packages/), one identity record per
+  publisher in [`index/publishers/`](index/publishers/), plus the
+  generated [`index.json`](index.json) the website and the editor
+  read.
 - Every package lives in its publisher's own repository, on **any
   git host**. Prebuilt artifacts are served from the publisher's
   own release hosting and verified against the SHA-256 pin in the
@@ -24,6 +26,13 @@ There is no store server and no central package hosting.
 - Publishing is a pull request adding one entry file. CI validates
   the entry automatically; a maintainer reviews and merges
   manually. There is **no auto-merge**.
+- **Signing and publisher identity verification are mandatory**
+  (modelled on the Spore registry, where signing is opt-in): every
+  publisher registers an Ed25519 key with a self-signed identity
+  record a maintainer checks, and every version is signed by that
+  key. The validator verifies signatures cryptographically;
+  unsigned versions cannot merge. See
+  [`docs/signing.md`](docs/signing.md).
 - The editor's **Tork Hub** dock reads this index next to the
   Godot Asset Library, so Tork packages and Godot assets are both
   one click away. Godot plugins keep working through the upstream
@@ -42,15 +51,20 @@ package anywhere, add `index/packages/<name>.toml`, open a PR,
 pass the automated check, get maintainer approval. The
 dedicated developer tool
 [`tools/tork_publish.py`](tools/tork_publish.py) (`tork publish`)
-creates the entry manifest, computes the checksum pin,
+creates the signing key and publisher identity record, creates
+and signs the entry manifest, computes the checksum pin,
 validates against the index and prepares the PR —
 see [`docs/publish-tool.md`](docs/publish-tool.md).
 
 ## Honest limits
 
 - Free/open packages only for now: no payments, no paid listings.
-- Integrity is the SHA-256 pin plus maintainer review; publisher
-  signatures are not implemented yet.
+- Integrity is the mandatory Ed25519 publisher signature plus the
+  SHA-256 pin and maintainer review. Identity verification is
+  maintainer review of a public identity URL plus key-possession
+  proof — not government ID or a transparency log; there is no
+  revocation list yet, and the editor dock does not yet verify
+  signatures at install time (see `docs/signing.md`).
 - The editor dock browses the index; installing is done by the
   Module Hub tooling with checksum verification, not by the dock
   itself yet.
