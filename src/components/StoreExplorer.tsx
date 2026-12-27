@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { create, insertMultiple, search } from '@orama/orama';
 
 type Pkg = {
   package: { name: string; title: string; kind: string;
@@ -16,12 +17,58 @@ const KINDS = ['all', 'plugin', 'asset', 'module', 'template'];
 export default function StoreExplorer({ packages, base = '' }: { packages: Pkg[]; base?: string }) {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
-  const shown = useMemo(() => packages.filter((p) => {
-    if (kind !== 'all' && p.package.kind !== kind) return false;
-    const hay = [p.package.title, p.package.name, p.package.description,
-      p.package.category, ...p.package.tags].join(' ').toLowerCase();
-    return hay.includes(query.trim().toLowerCase());
-  }), [packages, query, kind]);
+  // Orama full-text index, built client-side from the same package list the
+  // page already ships — no search server, works offline once loaded.
+  const dbRef = useRef<Awaited<ReturnType<typeof create>> | null>(null);
+  const [ready, setReady] = useState(false);
+  const [ranked, setRanked] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const db = await create({
+        schema: {
+          name: 'string', title: 'string', description: 'string',
+          category: 'string', author: 'string', kind: 'enum',
+          tags: 'string[]',
+        } as const,
+      });
+      await insertMultiple(db, packages.map((p) => ({
+        name: p.package.name, title: p.package.title,
+        description: p.package.description, category: p.package.category,
+        author: p.package.author, kind: p.package.kind, tags: p.package.tags,
+      })));
+      if (!cancelled) { dbRef.current = db; setReady(true); }
+    })();
+    return () => { cancelled = true; };
+  }, [packages]);
+
+  useEffect(() => {
+    const term = query.trim();
+    if (!ready || !dbRef.current || term === '') { setRanked(null); return; }
+    let cancelled = false;
+    (async () => {
+      const res = await search(dbRef.current!, {
+        term,
+        properties: ['title', 'name', 'tags', 'description', 'category', 'author'],
+        boost: { title: 3, name: 2, tags: 2 },
+        tolerance: 1,
+        ...(kind !== 'all' ? { where: { kind: { eq: kind } } } : {}),
+      });
+      if (!cancelled) {
+        setRanked(res.hits.map((h) => (h.document as { name: string }).name));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [query, kind, ready]);
+
+  const shown = useMemo(() => {
+    if (ranked !== null) {
+      const byName = new Map(packages.map((p) => [p.package.name, p]));
+      return ranked.map((n) => byName.get(n)).filter((p): p is Pkg => !!p);
+    }
+    return packages.filter((p) => kind === 'all' || p.package.kind === kind);
+  }, [packages, kind, ranked]);
 
   return (
     <section>
