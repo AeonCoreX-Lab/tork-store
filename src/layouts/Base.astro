@@ -7,6 +7,7 @@ const base = import.meta.env.BASE_URL;
 const path = Astro.url.pathname;
 const isBrowse = path === `${base}/` || path === base;
 const isPublish = path.startsWith(`${base}/publish`);
+const isDocs = path.startsWith(`${base}/docs`);
 ---
 <!doctype html>
 <html lang="en">
@@ -33,6 +34,7 @@ const isPublish = path.startsWith(`${base}/publish`);
         <nav id="site-nav" aria-label="Main">
           <a href={`${base}/`} aria-current={isBrowse ? 'page' : undefined}>Browse</a>
           <a href={`${base}/publish/`} aria-current={isPublish ? 'page' : undefined}>Publish</a>
+          <a href={`${base}/docs/`} aria-current={isDocs ? 'page' : undefined}>Docs</a>
           <a href="https://aeoncorex-lab.github.io/torkengine-website/">TorkEngine</a>
           <a class="cta" href="https://github.com/AeonCoreX-Lab/tork-store">Index on GitHub</a>
         </nav>
@@ -65,8 +67,8 @@ const isPublish = path.startsWith(`${base}/publish`);
             <a href={`${base}/publish/`}>Publish a package</a>
             <a href="https://github.com/AeonCoreX-Lab/tork-store">Index on GitHub</a>
             <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publish-tool.md">Publish tool</a>
-            <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/publisher-identity.md">Publisher identity</a>
-            <a href="https://github.com/AeonCoreX-Lab/tork-store/blob/main/docs/mirroring.md">Host a mirror</a>
+            <a href={`${base}/docs/publisher-identity/`}>Publisher identity</a>
+            <a href={`${base}/docs/mirroring/`}>Host a mirror</a>
           </nav>
           <nav class="footer-col" aria-label="Engine">
             <h2>Engine</h2>
