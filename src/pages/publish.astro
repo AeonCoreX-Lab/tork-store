@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Publish to the Tork Store"
+  description="Publish a TorkEngine plugin, asset or module by pull request to the public index. No account, no central hosting.">
+  <section class="prose">
+    <h1>Publish a package</h1>
+    <p>Your package stays in your own repository, on any git host.
+    The store index only points at it.</p>
+    <ol>
+      <li>Host the package publicly and tag a release. Prebuilt
+      artifacts go on your own release hosting.</li>
+      <li>Fork <a href="https://github.com/AeonCoreX-Lab/tork-store">the index repository</a>
+      and add <code>index/packages/&lt;name&gt;.toml</code> from the entry template.</li>
+      <li>Run <code>python3 tools/validate_index.py</code> locally.</li>
+      <li>Open a pull request. CI validates the entry automatically;
+      a maintainer reviews licence, source and checksum pins and
+      merges manually. There is no auto-merge.</li>
+    </ol>
+    <h2>Rules</h2>
+    <ul>
+      <li>The package licence is mandatory and must be stated truthfully.</li>
+      <li>Prebuilt versions carry an https artifact URL and a SHA-256 pin.</li>
+      <li>Restricted components set <code>never_default = true</code> and are never enabled implicitly.</li>
+      <li>Free/open packages only for now — no paid listings yet.</li>
+    </ul>
+  </section>
+</Base>
