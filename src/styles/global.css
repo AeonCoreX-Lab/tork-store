@@ -202,6 +202,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 3rem
 .badge.kind-plugin { color: #ffb37a; background: rgba(242, 118, 46, 0.13); border-color: rgba(242, 118, 46, 0.5); }
 .badge.kind-asset { color: #8fe3bb; background: rgba(63, 174, 122, 0.13); border-color: rgba(63, 174, 122, 0.5); }
 .badge.kind-template { color: #c9b3ff; background: rgba(139, 111, 216, 0.15); border-color: rgba(139, 111, 216, 0.55); }
+.badge.signed { color: #8fe3bb; background: rgba(63, 174, 122, 0.14); border-color: rgba(63, 174, 122, 0.55); }
+.badge.signed.trust-official { color: #ffd28f; background: rgba(242, 183, 46, 0.14); border-color: rgba(242, 183, 46, 0.55); }
+.signed-line { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 0.35rem 0 0; }
 .card > p { color: var(--muted); margin: 0.85rem 0 0; }
 .card dl {
   display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem 1rem;
