@@ -35,7 +35,12 @@ There is no store server and no central package hosting.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: host your
 package anywhere, add `index/packages/<name>.toml`, open a PR,
-pass the automated check, get maintainer approval.
+pass the automated check, get maintainer approval. The
+dedicated developer tool
+[`tools/tork_publish.py`](tools/tork_publish.py) (`tork publish`)
+creates the entry manifest, computes the checksum pin,
+validates against the index and prepares the PR —
+see [`docs/publish-tool.md`](docs/publish-tool.md).
 
 ## Honest limits
 
