@@ -17,7 +17,10 @@ import Base from '../layouts/Base.astro';
       artifacts go on your own release hosting.</li>
       <li>Fork <a href="https://github.com/AeonCoreX-Lab/tork-store">the index repository</a>
       and add <code>index/packages/&lt;name&gt;.toml</code> from the entry template.</li>
-      <li>Run <code>python3 tools/validate_index.py</code> locally.</li>
+      <li>Run <code>python3 tools/validate_index.py --emit-json index.json
+        --emit-sparse sparse</code> locally (regenerates the full index and
+        the crates.io-style sparse tree the editor fetches single packages
+        from).</li>
       <li>Open a pull request. CI validates the entry automatically;
       a maintainer reviews licence, source and checksum pins and
       merges manually. There is no auto-merge.</li>
