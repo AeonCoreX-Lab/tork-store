@@ -76,6 +76,23 @@ download-count/API endpoint because there is no server. Clients
 fall back to the full `index.json` when a mirror has no sparse
 tree, so old mirrors keep working.
 
+Studied against the crates.io source (rust-lang/crates.io,
+MIT/Apache-2.0; ideas only, no code copied): their path rule is
+`relative_index_file` in `crates/crates_io_index` (lowercase
+name, same 1/2/3/first2-next2 sharding), each file is JSON-lines
+(one line per version, with a per-entry schema version `v` so old
+clients can ignore newer entries), `config.json` tells cargo
+where downloads and the API live, and a background job
+(`SyncToSparseIndex`) rewrites one crate's file in object storage
+on publish/yank and purges the CDN. The parts we deliberately do
+not copy: the server/database/CDN machinery behind it (our index
+is generated files in git, freshness-checked in CI), JSON-lines
+(our entry is one JSON document, since versions live inside the
+entry), and yank/download counting (no server to count with).
+One idea worth adopting later if the entry format ever changes:
+the per-entry schema version, so older editors can skip entries
+they do not understand instead of failing.
+
 ## Relationship to Godot's Asset Library
 
 TorkEngine keeps upstream compatibility, so Godot plugins and
