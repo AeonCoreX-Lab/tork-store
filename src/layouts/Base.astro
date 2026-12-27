@@ -4,28 +4,39 @@ import '@fontsource-variable/montserrat';
 import '../styles/global.css';
 const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const path = Astro.url.pathname;
+const isBrowse = path === `${base}/` || path === base;
+const isPublish = path.startsWith(`${base}/publish`);
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1626" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={`${base}/logo.png`} />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href={`${base}/`}>
-        <img src={`${base}/logo.png`} alt="" width="36" height="36" />
-        <span>Tork Store</span>
-      </a>
-      <nav>
-        <a href={`${base}/`}>Browse</a>
-        <a href={`${base}/publish/`}>Publish</a>
-        <a href="https://aeoncorex-lab.github.io/torkengine-website/">TorkEngine</a>
-        <a class="cta" href="https://github.com/AeonCoreX-Lab/tork-store">Index on GitHub</a>
-      </nav>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="brand" href={`${base}/`}>
+          <img src={`${base}/logo.png`} alt="" width="36" height="36" />
+          <span>Tork <em>Store</em></span>
+        </a>
+        <button class="menu-btn" id="menu-btn" type="button"
+          aria-label="Toggle navigation menu" aria-expanded="false"
+          aria-controls="site-nav">
+          <span></span><span></span><span></span>
+        </button>
+        <nav id="site-nav" aria-label="Main">
+          <a href={`${base}/`} aria-current={isBrowse ? 'page' : undefined}>Browse</a>
+          <a href={`${base}/publish/`} aria-current={isPublish ? 'page' : undefined}>Publish</a>
+          <a href="https://aeoncorex-lab.github.io/torkengine-website/">TorkEngine</a>
+          <a class="cta" href="https://github.com/AeonCoreX-Lab/tork-store">Index on GitHub</a>
+        </nav>
+      </div>
     </header>
     <main><slot /></main>
     <footer>
@@ -35,5 +46,29 @@ const base = import.meta.env.BASE_URL;
       <p>Built by AeonCoreX · Index and site MIT ·
       <a href="https://github.com/AeonCoreX-Lab/TorkEngine">TorkEngine</a></p>
     </footer>
+    <script>
+      const header = document.getElementById('site-header');
+      const btn = document.getElementById('menu-btn');
+      const nav = document.getElementById('site-nav');
+      const setOpen = (open) => {
+        header.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+      };
+      btn.addEventListener('click', () =>
+        setOpen(!header.classList.contains('open')));
+      nav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+      document.addEventListener('click', (e) => {
+        if (header.classList.contains('open') && !header.contains(e.target))
+          setOpen(false);
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 720) setOpen(false);
+      });
+    </script>
   </body>
 </html>
