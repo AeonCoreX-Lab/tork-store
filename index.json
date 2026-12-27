@@ -1,6 +1,7 @@
 {
   "schema": 2,
   "store": "Tork Store",
+  "sparse_index": "sparse/",
   "publishers": [
     {
       "id": "aeoncorex",
