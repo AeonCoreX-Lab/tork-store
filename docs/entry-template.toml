@@ -1,0 +1,31 @@
+# Copy to index/packages/<name>.toml and fill in.
+[package]
+name = "your_package"          # lowercase slug, matches the file name
+title = "Your Package"
+kind = "plugin"                # plugin | asset | module | template
+description = "One line, at most 240 characters."
+author = "Your Name"
+licence = "MIT"                # the package's real licence, mandatory
+category = "gameplay"
+tags = ["example"]
+# homepage = "https://example.com/your-package"
+
+[source]
+repository = "https://github.com/you/your-package"  # any git host
+ref = "v1.0.0"                 # tag or commit the entry describes
+
+[compatibility]
+engine = "0.1.x"
+platforms = ["linux-x86_64", "windows-x86_64", "android-arm64"]
+
+[policy]
+never_default = false          # true for restricted components
+
+[[versions]]
+version = "1.0.0"
+distribution = "source"        # source | prebuilt | builtin
+# Prebuilt versions must also set:
+# artifact_url = "https://.../your-package-1.0.0.tar.gz"
+# sha256 = "<64 hex chars of the exact artifact>"
+# size_bytes = 123456
+notes = "What this version contains."
